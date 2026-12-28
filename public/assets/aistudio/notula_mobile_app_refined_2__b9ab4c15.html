@@ -1,0 +1,3729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f5" id="meta-theme-color" />
+  <title>Notula</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-app: #f5f5f5;
+      --bg-card: #ffffff;
+      --bg-card-highlight: #ffffff;
+      --bg-input: #e9e9eb;
+      --bg-pill-active: #e3e3e6;
+      --bg-pill-inactive: #ffffff;
+      --bg-menu: #ffffff;
+      --text-primary: #1f1f22;
+      --text-primary-highlight: #111114;
+      --text-secondary: #8a8d93;
+      --text-section: #8a94a3;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --danger: #e5484d;
+      --danger-soft: rgba(229, 72, 77, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --play-bg: #ececee;
+      --play-icon: #6e6e73;
+      --fab-fill: #4b8df8;
+      --fab-ring: #4b8df8;
+      --fab-shadow: 0 4px 12px rgba(75, 141, 248, 0.28);
+      --toggle-off: #e2e2e4;
+      --circle-btn: #e6e6e9;
+      --circle-btn-hover: #dcdce0;
+      --ctx-backdrop: rgba(0, 0, 0, 0.34);
+      --sheet-backdrop: rgba(0, 0, 0, 0.38);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-menu: 0 14px 36px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+      --wave-active: #8e99aa;
+      --wave-idle: #dcdfe5;
+      --wave-head: #cfd4dc;
+      --toast-bg: rgba(28, 28, 30, 0.94);
+      --toast-text: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-app: #0a0b0e;
+      --bg-card: #181a1f;
+      --bg-card-highlight: #2a2d35;
+      --bg-input: #1b1e23;
+      --bg-pill-active: #2e3239;
+      --bg-pill-inactive: #14161a;
+      --bg-menu: #22252a;
+      --text-primary: #f2f3f5;
+      --text-primary-highlight: #ffffff;
+      --text-secondary: #8d929c;
+      --text-section: #7d8594;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --accent: #4b8df8;
+      --accent-soft: rgba(75, 141, 248, 0.18);
+      --danger: #f2645a;
+      --danger-soft: rgba(242, 100, 90, 0.18);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --play-bg: #2a2d35;
+      --play-icon: #aeb3bd;
+      --fab-fill: #4f8df9;
+      --fab-ring: #4f8df9;
+      --fab-shadow: 0 0 18px 2px rgba(79, 141, 249, 0.38), 0 0 6px rgba(79, 141, 249, 0.48);
+      --toggle-off: #343840;
+      --circle-btn: #1f2228;
+      --circle-btn-hover: #2a2e36;
+      --ctx-backdrop: rgba(0, 0, 0, 0.68);
+      --sheet-backdrop: rgba(0, 0, 0, 0.66);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-menu: 0 18px 44px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.45);
+      --wave-active: #6ea8fe;
+      --wave-idle: #262930;
+      --wave-head: #525866;
+      --toast-bg: rgba(42, 45, 53, 0.96);
+      --toast-text: #f2f3f5;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: #050507;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .viewport {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #050507;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      isolation: isolate;
+      background-color: var(--bg-app);
+    }
+
+    @media (min-width: 481px) {
+      .viewport {
+        padding: 16px;
+      }
+      .app-shell {
+        max-width: 420px;
+        height: 100%;
+        max-height: 896px;
+        border-radius: 34px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    /* Screens & Strict Layer Stack */
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      visibility: hidden;
+      pointer-events: none;
+      flex-direction: column;
+      background-color: var(--bg-app);
+      transform: translateX(0);
+      transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .screen.is-active {
+      display: flex;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .screen.is-animating {
+      display: flex;
+      visibility: visible;
+      pointer-events: none;
+    }
+
+    #screen-home { z-index: 10; }
+    #screen-settings { z-index: 20; }
+    #screen-subpage { z-index: 30; }
+    #screen-record { z-index: 40; }
+
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-body::-webkit-scrollbar { display: none; }
+
+    /* Error Fallback Banner */
+    .error-banner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      max-width: calc(100% - 24px);
+      background: #e5484d;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Shared Headers */
+    .nav-header {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      padding: 18px 18px 12px;
+      flex-shrink: 0;
+      background-color: var(--bg-app);
+    }
+
+    .btn-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--circle-btn);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-circle:hover { background-color: var(--circle-btn-hover); }
+    .btn-circle:active { transform: scale(0.94); }
+
+    .nav-title {
+      text-align: center;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Home Screen */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 20px 14px;
+      flex-shrink: 0;
+    }
+
+    .home-title {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .btn-gear {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-gear:active { background-color: var(--circle-btn); }
+
+    .search-wrap {
+      padding: 0 20px 14px;
+      flex-shrink: 0;
+    }
+
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .search-pill svg { color: var(--text-secondary); flex-shrink: 0; }
+
+    .search-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-input::placeholder { color: var(--text-secondary); }
+
+    .tabs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 0 20px 16px;
+      flex-shrink: 0;
+    }
+
+    .tab-pill {
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-pill-inactive);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+
+    .tab-pill.active {
+      background-color: var(--bg-pill-active);
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    .list-pad {
+      padding: 0 20px 132px;
+    }
+
+    .rec-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border-radius: 16px;
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow-card);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
+      transition: background-color 150ms ease, transform 160ms ease;
+    }
+
+    .rec-card.is-held-origin {
+      visibility: hidden;
+    }
+
+    .play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--play-bg);
+      color: var(--play-icon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .play-btn.playing {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rec-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rec-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rec-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rec-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .rec-date {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .rec-progress {
+      height: 3px;
+      width: 100%;
+      background-color: var(--border-subtle);
+      border-radius: 999px;
+      margin-top: 6px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .rec-card.playing .rec-progress { display: block; }
+
+    .rec-progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      transition: width 180ms linear;
+    }
+
+    .rec-duration {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 24px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .empty-state-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    /* Double-Ring FAB & Invite Bar */
+    .fab-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .fab-dock.hidden { display: none; }
+
+    .fab-ring {
+      pointer-events: auto;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid var(--fab-ring);
+      background-color: var(--bg-app);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--fab-shadow);
+      cursor: pointer;
+      transition: transform 120ms ease;
+    }
+
+    .fab-ring:active { transform: scale(0.92); }
+
+    .fab-inner-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background-color: var(--fab-fill);
+      display: block;
+    }
+
+    .fab-inner-stop {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--fab-fill);
+      display: block;
+    }
+
+    .invite-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      padding: 0 18px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .invite-dock.visible { display: flex; }
+
+    .invite-pill {
+      flex: 1;
+      height: 50px;
+      min-width: 0;
+      border-radius: 999px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .invite-pill svg { color: var(--text-secondary); flex-shrink: 0; }
+
+    .invite-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .invite-input::placeholder { color: var(--text-secondary); }
+
+    .btn-invite {
+      height: 50px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #4f94ff 0%, #2d74f7 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(45, 116, 247, 0.35);
+      flex-shrink: 0;
+    }
+    .btn-invite:active { transform: scale(0.95); }
+
+    /* New Records Screen */
+    .rec-timer-wrap {
+      text-align: center;
+      padding: 20px 20px 8px;
+      flex-shrink: 0;
+    }
+
+    .rec-timer {
+      font-size: 46px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .rec-quality {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .rec-hint {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-section);
+    }
+
+    .wave-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .wave-canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .stop-dock {
+      padding: 16px 0 32px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Settings (No Dividers Inside Cards) */
+    .settings-pad {
+      padding: 2px 0 48px;
+    }
+
+    .s-section {
+      margin-top: 20px;
+    }
+    .s-section:first-child { margin-top: 6px; }
+
+    .s-section-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-section);
+      margin-left: 36px;
+      margin-bottom: 7px;
+    }
+
+    .s-card {
+      background-color: var(--bg-card);
+      border-radius: 18px;
+      margin: 0 18px;
+      padding: 4px 0;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .s-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .s-row.static { cursor: default; }
+    .s-row:not(.static):active { background-color: var(--bg-pill-active); }
+    #settings-body .s-row { transition: background-color 160ms ease; }
+    @media (hover: hover) and (pointer: fine) {
+      #settings-body .s-row:not(.static):hover { background-color: var(--bg-pill-active); }
+    }
+
+    .s-row-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .s-row-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .s-row-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .s-row.locked .s-row-title,
+    .s-row.locked .s-row-sub,
+    .s-row.locked .s-val,
+    .s-row.locked .s-chev {
+      opacity: 0.45;
+    }
+
+    .s-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .s-val {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .s-chev {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+    }
+
+    /* Toggle */
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--toggle-off);
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 180ms ease;
+    }
+
+    .toggle[aria-checked="true"] {
+      background-color: var(--accent);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 180ms ease;
+    }
+
+    .toggle[aria-checked="true"] .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    /* Sub-pages */
+    .sub-pad { padding: 14px 18px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; padding: 10px 18px; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-section); }
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      background-color: var(--circle-btn);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-danger {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background-color: var(--danger);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inline-add { display: flex; gap: 8px; padding: 12px 18px; }
+    .btn-add {
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pill-mini {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-mini.danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-icon-rm {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--play-bg);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+
+    /* Reference detail layouts — scoped to the seven revised settings routes. */
+    #screen-subpage.detail-layout { --detail-inset: 36px; }
+    #screen-subpage.detail-layout #subpage-body {
+      padding: 12px var(--detail-inset) 24px;
+      min-height: 0;
+    }
+    #screen-subpage.detail-layout .detail-content {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      background: transparent;
+      box-shadow: none;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+      overflow: visible;
+    }
+    .detail-label {
+      color: var(--text-section);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 4px 0 16px;
+    }
+    #screen-subpage.detail-layout .s-row {
+      padding: 15px 0;
+      min-height: 51px;
+      border-radius: 10px;
+    }
+    /* Privacy reuses the same grouped card and row layout as Account. */
+    #screen-subpage[data-route="privacy"] .s-row,
+    #screen-subpage[data-route="export"] .s-row {
+      transition: background-color 160ms ease;
+    }
+    #screen-subpage[data-route="privacy"] .s-row-sub {
+      white-space: normal;
+    }
+    #screen-subpage[data-route="privacy"] .s-row:active,
+    #screen-subpage[data-route="privacy"] .s-row:has(.toggle:focus-visible) {
+      background-color: var(--bg-pill-active);
+    }
+    #screen-subpage[data-route="privacy"] .privacy-toggle-row { cursor: pointer; }
+    @media (hover: hover) and (pointer: fine) {
+      #screen-subpage[data-route="privacy"] .s-row:hover,
+      #screen-subpage[data-route="export"] .s-row:hover { background-color: var(--bg-pill-active); }
+    }
+    #screen-subpage.detail-layout .s-row-title { font-size: 15px; }
+    #screen-subpage.detail-layout .s-row-sub {
+      font-size: 13px;
+      white-space: normal;
+      overflow: visible;
+    }
+    .detail-footer {
+      flex-shrink: 0;
+      padding: 12px var(--detail-inset, 36px) max(30px, env(safe-area-inset-bottom));
+      background: var(--bg-app);
+    }
+    .detail-footer[hidden] { display: none; }
+    #screen-subpage[data-route="export"] .detail-footer,
+    #screen-subpage[data-route="plan"] .detail-footer {
+      padding-inline: 18px;
+    }
+    .detail-footer .btn-primary, .detail-footer .btn-danger { min-height: 48px; }
+    .detail-footer .inline-add { padding: 0; }
+    .detail-layout .field-input {
+      min-width: 0;
+      background-color: color-mix(in srgb, var(--bg-card) 42%, var(--bg-app));
+      padding: 12px 14px;
+    }
+    .detail-layout .field-input::placeholder { color: var(--text-secondary); }
+    .detail-layout .field-group { padding: 0; gap: 7px; margin-bottom: 24px; }
+    .detail-avatar {
+      display: grid;
+      place-items: center;
+      align-self: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 22px 0 18px;
+    }
+    .detail-plan-badge {
+      align-self: flex-start;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      margin: 10px 0 7px;
+    }
+    .detail-usage-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--toggle-off);
+      overflow: hidden;
+      margin: 9px 0 5px;
+    }
+    .detail-usage-track > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+    .detail-layout .btn-icon-rm { background: transparent; }
+    .detail-check { color: var(--accent); flex-shrink: 0; }
+    .detail-confirm { margin-top: 22px; }
+    @media (max-width: 350px) {
+      #screen-subpage.detail-layout { --detail-inset: 24px; }
+    }
+
+    /* Portal Clone Spotlight (z-index: 42) */
+    #ctx-overlay-root {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      display: none;
+      pointer-events: none;
+    }
+
+    #ctx-overlay-root.open {
+      display: block;
+      pointer-events: auto;
+    }
+
+    #ctx-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background-color: var(--ctx-backdrop);
+    }
+
+    #ctx-clone-slot {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #ctx-clone-slot .rec-card {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-card-highlight);
+      color: var(--text-primary-highlight);
+      transform: scale(1.015);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+    }
+
+    #ctx-clone-slot .rec-title {
+      color: var(--text-primary-highlight);
+    }
+
+    #ctx-menu {
+      position: absolute;
+      z-index: 3;
+      width: 196px;
+      border-radius: 14px;
+      background-color: var(--bg-menu);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-menu);
+      overflow: hidden;
+    }
+
+    .ctx-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .ctx-item:active { background-color: var(--bg-pill-active); }
+    .ctx-item.danger { color: var(--danger); }
+
+    .ctx-divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+    }
+
+    /* Bottom Sheet Overlay (z-index: 50) */
+    #sheet-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      visibility: hidden;
+      pointer-events: none;
+      transition: visibility 0s linear 280ms;
+    }
+
+    #sheet-overlay.open {
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: var(--sheet-backdrop);
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+
+    #sheet-overlay.open .sheet-backdrop { opacity: 1; }
+
+    .sheet-panel {
+      position: relative;
+      z-index: 2;
+      max-height: 86%;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-app);
+      border-radius: 24px 24px 0 0;
+      overflow: hidden;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.25);
+      transform: translate3d(0, 100%, 0);
+      transition: transform 280ms cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    #sheet-overlay.open .sheet-panel {
+      transform: translate3d(0, 0, 0);
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #sheet-overlay, .sheet-backdrop, .sheet-panel,
+      #sheet-overlay.open .sheet-panel { transition: none; }
+      #settings-body .s-row,
+      #screen-subpage[data-route="privacy"] .s-row,
+      #screen-subpage[data-route="export"] .s-row { transition: none; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: var(--text-secondary);
+      opacity: 0.45;
+      margin: 10px auto 4px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      align-items: center;
+      padding: 6px 16px 12px;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      text-align: center;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sheet-scroll {
+      overflow-y: auto;
+      padding: 0 16px 16px;
+      flex: 1;
+    }
+
+    .sheet-footer {
+      padding: 12px 16px 20px;
+      background-color: var(--bg-app);
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .sheet-name-form {
+      flex: 0 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sheet-name-form .field-input { background-color: var(--bg-card); }
+    .sheet-name-hint {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 0 2px;
+    }
+
+    .sheet-list {
+      background-color: var(--bg-card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sheet-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sheet-opt:active { background-color: var(--bg-pill-active); }
+    .sheet-opt.selected { color: var(--accent); font-weight: 600; }
+
+    /* Combined Models Modal */
+    .privacy-bar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .privacy-bar svg {
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .privacy-bar-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .storage-line {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .model-sec-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-section);
+      margin: 12px 0 6px 6px;
+    }
+
+    .model-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .model-row:active { background-color: var(--bg-pill-active); }
+
+    .model-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .model-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .model-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--play-bg);
+      color: var(--text-secondary);
+    }
+
+    .badge-chip.installed {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-chip.builtin {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .dl-track {
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background-color: var(--border-subtle);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .dl-fill {
+      height: 100%;
+      background-color: var(--accent);
+      transition: width 120ms linear;
+    }
+
+    .dl-text {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .model-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-dl {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-trash {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Toast (z-index: 60) */
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 60;
+      max-width: calc(100% - 32px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background-color: var(--toast-bg);
+      color: var(--toast-text);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 200ms ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-action {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="error-banner" id="error-banner"></div>
+
+  <div class="viewport">
+    <div class="app-shell" id="app-shell">
+
+      <!-- HOME SCREEN (z-index: 10) -->
+      <section class="screen is-active" id="screen-home" aria-label="All Recordings">
+        <header class="home-header">
+          <h1 class="home-title" id="home-title">All Recordings</h1>
+          <button class="btn-gear" id="btn-open-settings" type="button" aria-label="Settings"></button>
+        </header>
+
+        <div class="search-wrap">
+          <div class="search-pill">
+            <span id="search-icon-slot"></span>
+            <input class="search-input" id="search-input" type="text" placeholder="Search all recordings" autocomplete="off" />
+          </div>
+        </div>
+
+        <nav class="tabs-row" id="tabs-row"></nav>
+
+        <div class="scroll-body list-pad" id="recordings-list"></div>
+
+        <div class="fab-dock" id="fab-dock">
+          <button class="fab-ring" id="btn-start-record" type="button" aria-label="Start recording">
+            <span class="fab-inner-circle"></span>
+          </button>
+        </div>
+
+        <div class="invite-dock" id="invite-dock">
+          <div class="invite-pill">
+            <span id="link-icon-slot"></span>
+            <input class="invite-input" id="invite-input" type="text" placeholder="Paste meeting link" autocomplete="off" />
+          </div>
+          <button class="btn-invite" id="btn-invite" type="button">Invite</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS SCREEN (z-index: 20) -->
+      <section class="screen" id="screen-settings" aria-label="Settings">
+        <header class="nav-header">
+          <button class="btn-circle" id="btn-settings-back" type="button" aria-label="Back"></button>
+          <h2 class="nav-title" id="settings-title">Settings</h2>
+          <div></div>
+        </header>
+        <div class="scroll-body settings-pad" id="settings-body"></div>
+      </section>
+
+      <!-- SUBPAGE SCREEN (z-index: 30) -->
+      <section class="screen" id="screen-subpage" aria-label="Settings Detail">
+        <header class="nav-header">
+          <button class="btn-circle" id="btn-sub-back" type="button" aria-label="Back"></button>
+          <h2 class="nav-title" id="subpage-title"></h2>
+          <div></div>
+        </header>
+        <div class="scroll-body settings-pad" id="subpage-body"></div>
+        <div class="detail-footer" id="subpage-footer" hidden></div>
+      </section>
+
+      <!-- NEW RECORDS SCREEN (z-index: 40) -->
+      <section class="screen" id="screen-record" aria-label="New Records">
+        <header class="nav-header">
+          <button class="btn-circle" id="btn-record-back" type="button" aria-label="Back"></button>
+          <h2 class="nav-title" id="record-title">New Records</h2>
+          <div></div>
+        </header>
+        <div class="rec-timer-wrap">
+          <div class="rec-timer" id="rec-timer">00:00.00</div>
+          <div class="rec-quality" id="rec-quality">Standard</div>
+          <div class="rec-hint" id="rec-hint"></div>
+        </div>
+        <div class="wave-wrap">
+          <canvas class="wave-canvas" id="wave-canvas"></canvas>
+        </div>
+        <div class="stop-dock">
+          <button class="fab-ring" id="btn-stop-record" type="button" aria-label="Stop recording">
+            <span class="fab-inner-stop"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PORTAL CLONE SPOTLIGHT (z-index: 42) -->
+      <div id="ctx-overlay-root" aria-hidden="true">
+        <div id="ctx-backdrop"></div>
+        <div id="ctx-clone-slot"></div>
+        <div id="ctx-menu" role="menu"></div>
+      </div>
+
+      <!-- BOTTOM SHEET OVERLAY (z-index: 50) -->
+      <div id="sheet-overlay" aria-hidden="true" inert>
+        <div class="sheet-backdrop" id="sheet-backdrop"></div>
+        <div class="sheet-panel" id="sheet-panel" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <!-- TOAST (z-index: 60) -->
+      <div id="toast" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      window.onerror = function (msg) {
+        var b = document.getElementById('error-banner');
+        if (b) {
+          b.textContent = 'Error: ' + String(msg);
+          b.style.display = 'block';
+        }
+      };
+
+      var KEYS = {
+        settings: 'notula_settings_v1',
+        recordings: 'notula_recordings_v1',
+        deleted: 'notula_recently_deleted_v1',
+        models: 'notula_downloaded_models_v1',
+        voices: 'notula_voices_v1',
+        vocab: 'notula_vocab_v1',
+        calendars: 'notula_calendars_v1',
+        profile: 'notula_profile_v1'
+      };
+
+      var CHAT_MODELS = [
+        { id: 'notula-lite-flash', name: 'Notula-Lite Flash', builtIn: true, sizeMB: 0, label: '' },
+        { id: 'notula-pro-4b', name: 'Notula-Pro 4B', builtIn: false, sizeMB: 2450, label: '2.4 GB' },
+        { id: 'llama-3-2-3b', name: 'Llama 3.2 3B', builtIn: false, sizeMB: 1940, label: '1.9 GB' },
+        { id: 'gemma-3-4b', name: 'Gemma 3 4B', builtIn: false, sizeMB: 2560, label: '2.5 GB' },
+        { id: 'qwen-2-5-3b', name: 'Qwen 2.5 3B', builtIn: false, sizeMB: 1840, label: '1.8 GB' }
+      ];
+
+      var VOICE_MODELS = [
+        { id: 'whisper-large-v3', name: 'Whisper Large v3', builtIn: false, sizeMB: 1536, label: '1.5 GB' },
+        { id: 'whisper-medium', name: 'Whisper Medium', builtIn: false, sizeMB: 770, label: '770 MB' },
+        { id: 'whisper-small', name: 'Whisper Small', builtIn: false, sizeMB: 245, label: '245 MB' },
+        { id: 'whisper-base', name: 'Whisper Base', builtIn: false, sizeMB: 74, label: '74 MB' },
+        { id: 'parakeet-tdt-0-6b', name: 'Parakeet TDT 0.6B', builtIn: false, sizeMB: 600, label: '600 MB' },
+        { id: 'sensevoice-small', name: 'SenseVoice Small', builtIn: false, sizeMB: 230, label: '230 MB' }
+      ];
+
+      var I18N = {
+        'English': {
+          detailFullName: "Full name",
+          detailEmail: "Email",
+          detailSaveProfile: "Save profile",
+          detailCurrentPlan: "Current plan",
+          detailMonthly: "Monthly recording minutes",
+          detailMinutes: "126 of 300 minutes used this month.",
+          detailUnlimited: "Unlimited minutes active",
+          detailProFeatures: "Pro features unlocked (High & Lossless audio).",
+          detailPro: "Notula Pro",
+          detailUpgrade: "Upgrade to Notula Pro",
+          detailRecognized: "Recognized voices",
+          detailTerms: "Saved terms",
+          detailPrimary: "Primary speaker",
+          detailRecognizedDemo: "Recognized 2 days ago",
+          detailSpeaker: "Speaker name...",
+          detailTerm: "Name, product, or term...",
+          detailDeleteQuestion: "Move synced recordings to Recently deleted?",
+          detailDeleteDescription: "Items remain in Recently deleted for 30 days and can be restored anytime.",
+          detailExportFormat: "Export format",
+          detailExportData: "Export data",
+          detailSecurity: "Security & privacy",
+          detailEncryption: "End-to-end encryption",
+          detailEncryptionSub: "Audio and transcripts are encrypted",
+          detailOptOut: "Opt out of AI training",
+          detailOptOutSub: "Keep your data private",
+          detailPrint: "Print or save as PDF",
+          homeTitle: 'All Recordings',
+          searchPlaceholder: 'Search all recordings',
+          tabAll: 'All', tabRecorder: 'Recorder', tabCalls: 'Calls', tabApps: 'Apps',
+          emptySearch: 'No recordings match your search.',
+          emptyTab: 'No recordings yet.',
+          emptyAppsTitle: 'No online meetings yet',
+          emptyAppsDesc: 'Paste a meeting link below to invite your agent.',
+          pasteLink: 'Paste meeting link',
+          invite: 'Invite',
+          invited: 'Invited',
+          linkRequired: 'Please paste a meeting link',
+          inviteSent: 'Agent invited to join',
+          newRecords: 'New Records',
+          micLive: 'Listening via microphone',
+          micSim: 'Simulated mic preview',
+          consentToast: 'Remember to tell participants you are recording',
+          recSaved: 'Recording saved',
+          edit: 'Edit',
+          del: 'Delete',
+          renameTitle: 'Rename recording',
+          renamePlaceholder: 'Enter title',
+          save: 'Save',
+          cancel: 'Cancel',
+          done: 'Done',
+          undo: 'Undo',
+          deletedToast: 'Moved to Recently deleted',
+          restoredToast: 'Recording restored',
+          renamedToast: 'Recording renamed',
+          settings: 'Settings',
+          secAccount: 'Account',
+          secGeneral: 'General',
+          secRecording: 'Recording',
+          secTranscription: 'Transcription',
+          secAgent: 'Meeting agent',
+          secOnline: 'Online meetings',
+          secPrivacy: 'Data and privacy',
+          iProfile: 'Profile', sProfile: 'Name, email, and photo',
+          iPlan: 'Plan and usage', sPlanFree: 'Free Plan', sPlanPro: 'Pro Plan',
+          iLang: 'App language',
+          iAppearance: 'Appearance',
+          iModel: 'Default AI model',
+          iCapture: 'Default capture mode', sCapture: 'In-person, online meeting, or upload',
+          iMic: 'Microphone',
+          iMute: 'Mute app sounds when recording',
+          iManual: 'Name recordings manually', sManual: 'Ask for a title after recording',
+          iConsent: 'Consent reminder', sConsent: 'Remind me to tell participants',
+          iFormat: 'Recording format',
+          iQuality: 'Recording quality', sUpgrade: 'Upgrade to unlock',
+          iSpoken: 'Spoken language',
+          iSpeakers: 'Identify speakers', sSpeakers: 'Label who said what',
+          iVoices: 'Voice profiles', sVoices: 'Manage recognized voices',
+          iVocab: 'Custom vocabulary', sVocab: 'Names, products, and terms',
+          iSummaryLang: 'Summary language',
+          iDraft: 'Draft minutes automatically', sAfter: 'After each meeting',
+          iActions: 'Extract action items automatically',
+          iTemplate: 'Minutes template',
+          iCalendars: 'Connected calendars',
+          iAutoJoin: 'Auto-join meetings', sAutoJoin: 'Invite the agent to scheduled calls',
+          iAgentName: 'Agent display name', sAgentName: 'Shown to participants',
+          iAutoDel: 'Auto-delete audio', sAutoDel: 'Transcripts are kept',
+          iDelSynced: 'Delete synced recordings',
+          iRecDeleted: 'Recently deleted',
+          iExport: 'Export my data',
+          iPrivacy: 'Privacy',
+          modelsTitle: 'Models',
+          modelsPrivacy: 'Models installed on-device keep your audio and notes private & offline.',
+          localStorage: 'Local storage',
+          used: 'used',
+          secChatModel: 'Default AI model',
+          secVoiceModel: 'Default AI voice model',
+          builtIn: 'Built-in',
+          local: 'Local',
+          installed: 'Installed',
+          download: 'Download',
+          downloading: 'Downloading',
+          downloadFirst: 'Download this model first to use it',
+          downloadDone: 'installed locally',
+          uninstalled: 'removed from device',
+          upgradeTitle: 'Upgrade to unlock',
+          upgradeDesc: 'Unlock High and Lossless recording quality on Notula Pro.',
+          upgradeBtn: 'Upgrade to Pro',
+          upgraded: 'Upgraded to Pro',
+          add: 'Add',
+          restore: 'Restore',
+          emptyAll: 'Empty all',
+          clearAll: 'Clear all',
+          exportBtn: 'Download JSON export',
+          exportDone: 'Export downloaded',
+          privacyNote: 'Your audio and notes stay private on-device by default.',
+          vSystem: 'System', vLight: 'Light', vDark: 'Dark',
+          vInPerson: 'In-person', vOnline: 'Online meeting', vUpload: 'Upload',
+          vStd: 'Standard', vHigh: 'High', vLoss: 'Lossless',
+          vAuto: 'Auto-detect', vSame: 'Same as meeting',
+          vNever: 'Never', v7d: '7 days', v30d: '30 days', v90d: '90 days',
+          vDefMic: 'Default Microphone'
+        },
+        'Bahasa Indonesia': {
+          detailFullName: "Nama lengkap",
+          detailEmail: "Email",
+          detailSaveProfile: "Simpan profil",
+          detailCurrentPlan: "Paket saat ini",
+          detailMonthly: "Menit rekaman bulanan",
+          detailMinutes: "126 dari 300 menit digunakan bulan ini.",
+          detailUnlimited: "Menit tanpa batas aktif",
+          detailProFeatures: "Fitur Pro terbuka (audio High & Lossless).",
+          detailPro: "Notula Pro",
+          detailUpgrade: "Upgrade ke Notula Pro",
+          detailRecognized: "Suara yang dikenali",
+          detailTerms: "Istilah tersimpan",
+          detailPrimary: "Pembicara utama",
+          detailRecognizedDemo: "Dikenali 2 hari lalu",
+          detailSpeaker: "Nama pembicara...",
+          detailTerm: "Nama, produk, atau istilah...",
+          detailDeleteQuestion: "Pindahkan rekaman tersinkron ke Baru dihapus?",
+          detailDeleteDescription: "Item tetap di Baru dihapus selama 30 hari dan dapat dipulihkan kapan saja.",
+          detailExportFormat: "Format ekspor",
+          detailExportData: "Ekspor data",
+          detailSecurity: "Keamanan & privasi",
+          detailEncryption: "Enkripsi end-to-end",
+          detailEncryptionSub: "Audio dan transkrip dienkripsi",
+          detailOptOut: "Tolak pelatihan AI",
+          detailOptOutSub: "Jaga privasi data Anda",
+          detailPrint: "Cetak atau simpan sebagai PDF",
+          homeTitle: 'Semua Rekaman',
+          searchPlaceholder: 'Cari semua rekaman',
+          tabAll: 'Semua', tabRecorder: 'Perekam', tabCalls: 'Panggilan', tabApps: 'Aplikasi',
+          emptySearch: 'Tidak ada rekaman yang cocok.',
+          emptyTab: 'Belum ada rekaman.',
+          emptyAppsTitle: 'Belum ada rapat online',
+          emptyAppsDesc: 'Tempel tautan rapat di bawah untuk mengundang agen.',
+          pasteLink: 'Tempel tautan rapat',
+          invite: 'Undang',
+          invited: 'Diundang',
+          linkRequired: 'Harap tempel tautan rapat',
+          inviteSent: 'Agen diundang bergabung',
+          newRecords: 'Rekaman Baru',
+          micLive: 'Mendengarkan mikrofon',
+          micSim: 'Pratinjau mikrofon simulasi',
+          consentToast: 'Ingat beri tahu peserta bahwa Anda merekam',
+          recSaved: 'Rekaman disimpan',
+          edit: 'Edit',
+          del: 'Hapus',
+          renameTitle: 'Ubah nama rekaman',
+          renamePlaceholder: 'Masukkan judul',
+          save: 'Simpan',
+          cancel: 'Batal',
+          done: 'Selesai',
+          undo: 'Urungkan',
+          deletedToast: 'Dipindah ke Baru dihapus',
+          restoredToast: 'Rekaman dipulihkan',
+          renamedToast: 'Nama rekaman diubah',
+          settings: 'Pengaturan',
+          secAccount: 'Akun',
+          secGeneral: 'Umum',
+          secRecording: 'Rekaman',
+          secTranscription: 'Transkripsi',
+          secAgent: 'Agen rapat',
+          secOnline: 'Rapat online',
+          secPrivacy: 'Data dan privasi',
+          iProfile: 'Profil', sProfile: 'Nama, email, dan foto',
+          iPlan: 'Paket dan penggunaan', sPlanFree: 'Paket Gratis', sPlanPro: 'Paket Pro',
+          iLang: 'Bahasa aplikasi',
+          iAppearance: 'Tampilan',
+          iModel: 'Model AI default',
+          iCapture: 'Mode rekam default', sCapture: 'Tatap muka, rapat online, atau unggah',
+          iMic: 'Mikrofon',
+          iMute: 'Bisukan suara aplikasi saat merekam',
+          iManual: 'Beri nama rekaman manual', sManual: 'Tanya judul setelah merekam',
+          iConsent: 'Pengingat izin', sConsent: 'Ingatkan untuk memberi tahu peserta',
+          iFormat: 'Format rekaman',
+          iQuality: 'Kualitas rekaman', sUpgrade: 'Upgrade untuk membuka',
+          iSpoken: 'Bahasa lisan',
+          iSpeakers: 'Identifikasi pembicara', sSpeakers: 'Labeli siapa yang berbicara',
+          iVoices: 'Profil suara', sVoices: 'Kelola suara yang dikenali',
+          iVocab: 'Kosakata khusus', sVocab: 'Nama, produk, dan istilah',
+          iSummaryLang: 'Bahasa ringkasan',
+          iDraft: 'Buat notulen otomatis', sAfter: 'Setelah setiap rapat',
+          iActions: 'Ekstrak tindak lanjut otomatis',
+          iTemplate: 'Templat notulen',
+          iCalendars: 'Kalender terhubung',
+          iAutoJoin: 'Gabung rapat otomatis', sAutoJoin: 'Undang agen ke jadwal rapat',
+          iAgentName: 'Nama tampilan agen', sAgentName: 'Ditampilkan ke peserta',
+          iAutoDel: 'Hapus audio otomatis', sAutoDel: 'Transkrip tetap disimpan',
+          iDelSynced: 'Hapus rekaman tersinkronisasi',
+          iRecDeleted: 'Baru saja dihapus',
+          iExport: 'Ekspor data saya',
+          iPrivacy: 'Privasi',
+          modelsTitle: 'Model',
+          modelsPrivacy: 'Model lokal menjaga audio dan catatan tetap privat & offline.',
+          localStorage: 'Penyimpanan lokal',
+          used: 'terpakai',
+          secChatModel: 'Model AI default',
+          secVoiceModel: 'Model suara AI default',
+          builtIn: 'Bawaan',
+          local: 'Lokal',
+          installed: 'Terpasang',
+          download: 'Unduh',
+          downloading: 'Mengunduh',
+          downloadFirst: 'Unduh model ini terlebih dahulu',
+          downloadDone: 'terpasang lokal',
+          uninstalled: 'dihapus dari perangkat',
+          upgradeTitle: 'Upgrade untuk membuka',
+          upgradeDesc: 'Buka kualitas rekaman Tinggi dan Lossless di Notula Pro.',
+          upgradeBtn: 'Upgrade ke Pro',
+          upgraded: 'Berhasil upgrade ke Pro',
+          add: 'Tambah',
+          restore: 'Pulihkan',
+          emptyAll: 'Kosongkan',
+          clearAll: 'Hapus semua',
+          exportBtn: 'Unduh ekspor JSON',
+          exportDone: 'Ekspor diunduh',
+          privacyNote: 'Audio dan catatan Anda tetap privat di perangkat secara default.',
+          vSystem: 'Sistem', vLight: 'Terang', vDark: 'Gelap',
+          vInPerson: 'Tatap muka', vOnline: 'Rapat online', vUpload: 'Unggah',
+          vStd: 'Standar', vHigh: 'Tinggi', vLoss: 'Lossless',
+          vAuto: 'Deteksi otomatis', vSame: 'Sama dengan rapat',
+          vNever: 'Tidak pernah', v7d: '7 hari', v30d: '30 hari', v90d: '90 hari',
+          vDefMic: 'Mikrofon Default'
+        },
+        'Español': {
+          detailFullName: "Nombre completo",
+          detailEmail: "Correo electrónico",
+          detailSaveProfile: "Guardar perfil",
+          detailCurrentPlan: "Plan actual",
+          detailMonthly: "Minutos de grabación mensuales",
+          detailMinutes: "126 de 300 minutos usados este mes.",
+          detailUnlimited: "Minutos ilimitados activos",
+          detailProFeatures: "Funciones Pro disponibles (audio High y Lossless).",
+          detailPro: "Notula Pro",
+          detailUpgrade: "Mejorar a Notula Pro",
+          detailRecognized: "Voces reconocidas",
+          detailTerms: "Términos guardados",
+          detailPrimary: "Orador principal",
+          detailRecognizedDemo: "Reconocida hace 2 días",
+          detailSpeaker: "Nombre del orador...",
+          detailTerm: "Nombre, producto o término...",
+          detailDeleteQuestion: "¿Mover grabaciones sincronizadas a Eliminadas recientemente?",
+          detailDeleteDescription: "Los elementos permanecen allí 30 días y se pueden restaurar.",
+          detailExportFormat: "Formato de exportación",
+          detailExportData: "Exportar datos",
+          detailSecurity: "Seguridad y privacidad",
+          detailEncryption: "Cifrado de extremo a extremo",
+          detailEncryptionSub: "Audio y transcripciones cifrados",
+          detailOptOut: "Excluir del entrenamiento de IA",
+          detailOptOutSub: "Mantén tus datos privados",
+          detailPrint: "Imprimir o guardar como PDF",
+          homeTitle: 'Todas las grabaciones',
+          searchPlaceholder: 'Buscar grabaciones',
+          tabAll: 'Todo', tabRecorder: 'Grabadora', tabCalls: 'Llamadas', tabApps: 'Apps',
+          emptySearch: 'Sin resultados.',
+          emptyTab: 'Aún no hay grabaciones.',
+          emptyAppsTitle: 'Sin reuniones en línea',
+          emptyAppsDesc: 'Pega un enlace abajo para invitar al agente.',
+          pasteLink: 'Pegar enlace de reunión',
+          invite: 'Invitar',
+          invited: 'Invitado',
+          linkRequired: 'Pega un enlace primero',
+          inviteSent: 'Agente invitado',
+          newRecords: 'Nuevas grabaciones',
+          micLive: 'Escuchando micrófono',
+          micSim: 'Vista previa simulada',
+          consentToast: 'Recuerda avisar a los participantes',
+          recSaved: 'Grabación guardada',
+          edit: 'Editar',
+          del: 'Eliminar',
+          renameTitle: 'Renombrar grabación',
+          renamePlaceholder: 'Escribe un título',
+          save: 'Guardar',
+          cancel: 'Cancelar',
+          done: 'Listo',
+          undo: 'Deshacer',
+          deletedToast: 'Movido a eliminados',
+          restoredToast: 'Grabación restaurada',
+          renamedToast: 'Grabación renombrada',
+          settings: 'Configuración',
+          secAccount: 'Cuenta',
+          secGeneral: 'General',
+          secRecording: 'Grabación',
+          secTranscription: 'Transcripción',
+          secAgent: 'Agente de reuniones',
+          secOnline: 'Reuniones en línea',
+          secPrivacy: 'Datos y privacidad',
+          iProfile: 'Perfil', sProfile: 'Nombre, correo y foto',
+          iPlan: 'Plan y uso', sPlanFree: 'Plan Gratis', sPlanPro: 'Plan Pro',
+          iLang: 'Idioma de la app',
+          iAppearance: 'Apariencia',
+          iModel: 'Modelo de IA',
+          iCapture: 'Modo de captura', sCapture: 'Presencial, online o subir',
+          iMic: 'Micrófono',
+          iMute: 'Silenciar sonidos al grabar',
+          iManual: 'Nombrar manualmente', sManual: 'Pedir título tras grabar',
+          iConsent: 'Recordatorio de permiso', sConsent: 'Avisar a los participantes',
+          iFormat: 'Formato de grabación',
+          iQuality: 'Calidad de grabación', sUpgrade: 'Mejora para desbloquear',
+          iSpoken: 'Idioma hablado',
+          iSpeakers: 'Identificar hablantes', sSpeakers: 'Etiquetar quién habló',
+          iVoices: 'Perfiles de voz', sVoices: 'Gestionar voces',
+          iVocab: 'Vocabulario propio', sVocab: 'Nombres y términos',
+          iSummaryLang: 'Idioma del resumen',
+          iDraft: 'Redactar actas auto', sAfter: 'Tras cada reunión',
+          iActions: 'Extraer tareas auto',
+          iTemplate: 'Plantilla de actas',
+          iCalendars: 'Calendarios conectados',
+          iAutoJoin: 'Auto-unirse', sAutoJoin: 'Invitar a llamadas',
+          iAgentName: 'Nombre del agente', sAgentName: 'Visible a participantes',
+          iAutoDel: 'Auto-eliminar audio', sAutoDel: 'Se conservan textos',
+          iDelSynced: 'Eliminar sincronizados',
+          iRecDeleted: 'Eliminados recientemente',
+          iExport: 'Exportar mis datos',
+          iPrivacy: 'Privacidad',
+          modelsTitle: 'Modelos',
+          modelsPrivacy: 'Los modelos locales mantienen tus datos privados y offline.',
+          localStorage: 'Almacenamiento local',
+          used: 'usado',
+          secChatModel: 'Modelo de IA',
+          secVoiceModel: 'Modelo de voz IA',
+          builtIn: 'Integrado',
+          local: 'Local',
+          installed: 'Instalado',
+          download: 'Descargar',
+          downloading: 'Descargando',
+          downloadFirst: 'Descarga este modelo primero',
+          downloadDone: 'instalado localmente',
+          uninstalled: 'eliminado',
+          upgradeTitle: 'Mejora para desbloquear',
+          upgradeDesc: 'Desbloquea calidad Alta y Sin pérdida en Notula Pro.',
+          upgradeBtn: 'Mejorar a Pro',
+          upgraded: 'Actualizado a Pro',
+          add: 'Añadir',
+          restore: 'Restaurar',
+          emptyAll: 'Vaciar',
+          clearAll: 'Borrar todo',
+          exportBtn: 'Descargar JSON',
+          exportDone: 'Exportación lista',
+          privacyNote: 'Tus grabaciones permanecen privadas en el dispositivo.',
+          vSystem: 'Sistema', vLight: 'Claro', vDark: 'Oscuro',
+          vInPerson: 'Presencial', vOnline: 'Online', vUpload: 'Subir',
+          vStd: 'Estándar', vHigh: 'Alta', vLoss: 'Sin pérdida',
+          vAuto: 'Autodetectar', vSame: 'Igual a reunión',
+          vNever: 'Nunca', v7d: '7 días', v30d: '30 días', v90d: '90 días',
+          vDefMic: 'Micrófono predeterminado'
+        },
+        '日本語': {
+          detailFullName: "氏名",
+          detailEmail: "メールアドレス",
+          detailSaveProfile: "プロフィールを保存",
+          detailCurrentPlan: "現在のプラン",
+          detailMonthly: "月間録音時間",
+          detailMinutes: "今月は300分のうち126分を使用。",
+          detailUnlimited: "無制限の録音時間が有効",
+          detailProFeatures: "Pro機能が利用可能（高品質・ロスレス音声）。",
+          detailPro: "Notula Pro",
+          detailUpgrade: "Notula Proにアップグレード",
+          detailRecognized: "認識された音声",
+          detailTerms: "保存済み用語",
+          detailPrimary: "メイン話者",
+          detailRecognizedDemo: "2日前に認識",
+          detailSpeaker: "話者の名前...",
+          detailTerm: "名前、製品、用語...",
+          detailDeleteQuestion: "同期した録音を最近削除した項目に移動しますか？",
+          detailDeleteDescription: "項目は30日間保存され、いつでも復元できます。",
+          detailExportFormat: "エクスポート形式",
+          detailExportData: "データをエクスポート",
+          detailSecurity: "セキュリティとプライバシー",
+          detailEncryption: "エンドツーエンド暗号化",
+          detailEncryptionSub: "音声と文字起こしは暗号化されています",
+          detailOptOut: "AI学習をオプトアウト",
+          detailOptOutSub: "データのプライバシーを保護",
+          detailPrint: "印刷またはPDFとして保存",
+          homeTitle: 'すべての録音',
+          searchPlaceholder: '録音を検索',
+          tabAll: 'すべて', tabRecorder: 'レコーダー', tabCalls: '通話', tabApps: 'アプリ',
+          emptySearch: '一致する録音がありません。',
+          emptyTab: '録音はまだありません。',
+          emptyAppsTitle: 'オンライン会議はありません',
+          emptyAppsDesc: 'リンクを貼り付けてエージェントを招待できます。',
+          pasteLink: '会議リンクを貼り付け',
+          invite: '招待',
+          invited: '招待済み',
+          linkRequired: 'リンクを入力してください',
+          inviteSent: 'エージェントを招待しました',
+          newRecords: '新規録音',
+          micLive: 'マイク収音中',
+          micSim: 'シミュレーション',
+          consentToast: '参加者に録音を伝えてください',
+          recSaved: '録音を保存しました',
+          edit: '編集',
+          del: '削除',
+          renameTitle: '名前を変更',
+          renamePlaceholder: 'タイトルを入力',
+          save: '保存',
+          cancel: 'キャンセル',
+          done: '完了',
+          undo: '元に戻す',
+          deletedToast: '最近削除した項目へ移動',
+          restoredToast: '復元しました',
+          renamedToast: '名前を変更しました',
+          settings: '設定',
+          secAccount: 'アカウント',
+          secGeneral: '一般',
+          secRecording: '録音',
+          secTranscription: '文字起こし',
+          secAgent: '会議エージェント',
+          secOnline: 'オンライン会議',
+          secPrivacy: 'データとプライバシー',
+          iProfile: 'プロフィール', sProfile: '名前・メール・写真',
+          iPlan: 'プランと使用量', sPlanFree: '無料プラン', sPlanPro: 'Proプラン',
+          iLang: 'アプリ言語',
+          iAppearance: '外観',
+          iModel: 'デフォルトAIモデル',
+          iCapture: '録音モード', sCapture: '対面・オンライン・アップロード',
+          iMic: 'マイク',
+          iMute: '録音中にアプリ音をミュート',
+          iManual: '手動で名前を付ける', sManual: '録音後にタイトル確認',
+          iConsent: '同意リマインダー', sConsent: '参加者に通知',
+          iFormat: '録音形式',
+          iQuality: '録音音質', sUpgrade: 'アップグレードで解放',
+          iSpoken: '音声の言語',
+          iSpeakers: '話者識別', sSpeakers: '誰の発言かラベル付け',
+          iVoices: '音声プロフィール', sVoices: '声を管理',
+          iVocab: 'カスタム辞書', sVocab: '名前や専門用語',
+          iSummaryLang: '要約言語',
+          iDraft: '議事録を自動作成', sAfter: '各会議後',
+          iActions: 'タスクを自動抽出',
+          iTemplate: '議事録テンプレート',
+          iCalendars: '連携カレンダー',
+          iAutoJoin: '会議へ自動参加', sAutoJoin: '予定通話に招待',
+          iAgentName: 'エージェント表示名', sAgentName: '参加者に表示',
+          iAutoDel: '音声を自動削除', sAutoDel: '文字起こしは保持',
+          iDelSynced: '同期済みを削除',
+          iRecDeleted: '最近削除した項目',
+          iExport: 'データをエクスポート',
+          iPrivacy: 'プライバシー',
+          modelsTitle: 'モデル',
+          modelsPrivacy: 'ローカルモデルで音声とメモをオフライン保護します。',
+          localStorage: 'ローカル容量',
+          used: '使用中',
+          secChatModel: 'AIモデル',
+          secVoiceModel: '音声AIモデル',
+          builtIn: '内蔵',
+          local: 'ローカル',
+          installed: '導入済み',
+          download: 'ダウンロード',
+          downloading: 'ダウンロード中',
+          downloadFirst: '先にダウンロードしてください',
+          downloadDone: 'を導入しました',
+          uninstalled: 'を削除しました',
+          upgradeTitle: 'アップグレードで解放',
+          upgradeDesc: 'Notula Proで高音質・ロスレス録音を解放。',
+          upgradeBtn: 'Proへアップグレード',
+          upgraded: 'Proになりました',
+          add: '追加',
+          restore: '復元',
+          emptyAll: '空にする',
+          clearAll: 'すべて削除',
+          exportBtn: 'JSONを保存',
+          exportDone: 'エクスポート完了',
+          privacyNote: '録音はデバイス上で安全に保護されます。',
+          vSystem: 'システム', vLight: 'ライト', vDark: 'ダーク',
+          vInPerson: '対面', vOnline: 'オンライン', vUpload: 'アップロード',
+          vStd: '標準', vHigh: '高音質', vLoss: 'ロスレス',
+          vAuto: '自動検出', vSame: '会議と同じ',
+          vNever: 'しない', v7d: '7日', v30d: '30日', v90d: '90日',
+          vDefMic: 'デフォルトマイク'
+        }
+      };
+
+      function readStore(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return fallback;
+      }
+
+      function writeStore(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      var settings = Object.assign({
+        isPro: false,
+        language: 'English',
+        appearance: 'System',
+        chatModelId: 'notula-lite-flash',
+        voiceModelId: 'whisper-large-v3',
+        captureMode: 'In-person',
+        microphone: 'Default Microphone',
+        muteAppSounds: true,
+        nameManually: false,
+        consentReminder: true,
+        format: 'M4A',
+        quality: 'Standard',
+        spokenLanguage: 'Auto-detect',
+        identifySpeakers: true,
+        summaryLanguage: 'Same as meeting',
+        draftMinutes: true,
+        extractActions: true,
+        minutesTemplate: 'Standard',
+        autoJoin: false,
+        agentDisplayName: 'Notula Agent',
+        autoDeleteAudio: 'Never',
+        localEncryption: true,
+        optOutAITraining: true
+      }, readStore(KEYS.settings, {}) || {});
+
+      var recordings = readStore(KEYS.recordings, null);
+      if (!Array.isArray(recordings) || recordings.length === 0) {
+        recordings = [
+          { id: 'rec-1', title: 'Wed 18.31', date: '12/16/26', durationSec: 1, duration: '00:01', category: 'recorder' },
+          { id: 'rec-2', title: 'Tue 13.19', date: '12/15/26', durationSec: 47, duration: '00:47', category: 'recorder' }
+        ];
+      }
+
+      var deletedItems = readStore(KEYS.deleted, null);
+      if (!Array.isArray(deletedItems)) deletedItems = [];
+
+      var downloadedModels = readStore(KEYS.models, null);
+      if (!Array.isArray(downloadedModels)) downloadedModels = ['whisper-large-v3'];
+
+      var voices = readStore(KEYS.voices, ['Alex Pratama', 'Nadia Kusuma']);
+      var vocab = readStore(KEYS.vocab, ['Notula', 'OKR', 'Roadmap']);
+      var calendars = readStore(KEYS.calendars, { google: true, outlook: false, apple: false });
+      var profile = readStore(KEYS.profile, { name: 'Alex Pratama', email: 'alex@notula.app' });
+
+      function saveAll() {
+        writeStore(KEYS.settings, settings);
+      }
+
+      function t(k) {
+        var dict = I18N[settings.language] || I18N.English;
+        return dict[k] !== undefined ? dict[k] : (I18N.English[k] || k);
+      }
+
+      function svgIcon(paths, size, strokeWidth, fillColor) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var el = document.createElementNS(ns, 'svg');
+        el.setAttribute('width', String(size || 18));
+        el.setAttribute('height', String(size || 18));
+        el.setAttribute('viewBox', '0 0 24 24');
+        if (fillColor) {
+          el.setAttribute('fill', fillColor);
+          el.setAttribute('stroke', 'none');
+        } else {
+          el.setAttribute('fill', 'none');
+          el.setAttribute('stroke', 'currentColor');
+          el.setAttribute('stroke-width', String(strokeWidth || 1.9));
+          el.setAttribute('stroke-linecap', 'round');
+          el.setAttribute('stroke-linejoin', 'round');
+        }
+        el.innerHTML = paths;
+        return el;
+      }
+
+      var ICON = {
+        back: '<path d="M15 18l-6-6 6-6"></path>',
+        gear: '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
+        search: '<circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path>',
+        link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>',
+        play: '<path d="M6 4l14 8-14 8V4z"></path>',
+        pause: '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>',
+        chevRight: '<path d="M9 18l6-6-6-6"></path>',
+        chevSelect: '<path d="M7 9l5-5 5 5"></path><path d="M7 15l5 5 5-5"></path>',
+        check: '<path d="M20 6L9 17l-5-5"></path>',
+        pencil: '<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>',
+        trash: '<path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+        close: '<path d="M18 6L6 18"></path><path d="M6 6l12 12"></path>'
+      };
+
+      // DOM refs
+      var appShell = document.getElementById('app-shell');
+      var metaTheme = document.getElementById('meta-theme-color');
+      var screenHome = document.getElementById('screen-home');
+      var screenSettings = document.getElementById('screen-settings');
+      var screenSubpage = document.getElementById('screen-subpage');
+      var screenRecord = document.getElementById('screen-record');
+
+      var homeTitle = document.getElementById('home-title');
+      var btnOpenSettings = document.getElementById('btn-open-settings');
+      var searchInput = document.getElementById('search-input');
+      var tabsRow = document.getElementById('tabs-row');
+      var recList = document.getElementById('recordings-list');
+      var fabDock = document.getElementById('fab-dock');
+      var btnStartRec = document.getElementById('btn-start-record');
+      var inviteDock = document.getElementById('invite-dock');
+      var inviteInput = document.getElementById('invite-input');
+      var btnInvite = document.getElementById('btn-invite');
+
+      var btnSettingsBack = document.getElementById('btn-settings-back');
+      var settingsTitle = document.getElementById('settings-title');
+      var settingsBody = document.getElementById('settings-body');
+
+      var btnSubBack = document.getElementById('btn-sub-back');
+      var subpageTitle = document.getElementById('subpage-title');
+      var subpageBody = document.getElementById('subpage-body');
+      var subpageFooter = document.getElementById('subpage-footer');
+
+      var btnRecordBack = document.getElementById('btn-record-back');
+      var recordTitle = document.getElementById('record-title');
+      var recTimerEl = document.getElementById('rec-timer');
+      var recQualityEl = document.getElementById('rec-quality');
+      var recHintEl = document.getElementById('rec-hint');
+      var waveCanvas = document.getElementById('wave-canvas');
+      var btnStopRec = document.getElementById('btn-stop-record');
+
+      var ctxRoot = document.getElementById('ctx-overlay-root');
+      var ctxBackdrop = document.getElementById('ctx-backdrop');
+      var ctxCloneSlot = document.getElementById('ctx-clone-slot');
+      var ctxMenu = document.getElementById('ctx-menu');
+
+      var sheetOverlay = document.getElementById('sheet-overlay');
+      var sheetBackdrop = document.getElementById('sheet-backdrop');
+      var sheetPanel = document.getElementById('sheet-panel');
+      var toastEl = document.getElementById('toast');
+
+      // Static icons
+      btnOpenSettings.appendChild(svgIcon(ICON.gear, 24, 1.8));
+      document.getElementById('search-icon-slot').appendChild(svgIcon(ICON.search, 16, 2));
+      document.getElementById('link-icon-slot').appendChild(svgIcon(ICON.link, 18, 2));
+      btnSettingsBack.appendChild(svgIcon(ICON.back, 20, 2.2));
+      btnSubBack.appendChild(svgIcon(ICON.back, 20, 2.2));
+      btnRecordBack.appendChild(svgIcon(ICON.back, 20, 2.2));
+
+      // Theme System
+      var mediaDark = null;
+      try {
+        mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      } catch (e) {}
+
+      function applyTheme() {
+        var isDark = settings.appearance === 'Dark' || (settings.appearance === 'System' && mediaDark && mediaDark.matches);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0a0b0e' : '#f5f5f5');
+        if (recActive) drawWave(recElapsed);
+      }
+
+      if (mediaDark) {
+        try {
+          if (mediaDark.addEventListener) {
+            mediaDark.addEventListener('change', function () {
+              if (settings.appearance === 'System') applyTheme();
+            });
+          }
+        } catch (e) {}
+      }
+
+      // Deterministic Navigation
+      var allScreens = [screenHome, screenSettings, screenSubpage, screenRecord];
+      var navToken = 0;
+      var navTimer = null;
+
+      function settleScreen(target) {
+        allScreens.forEach(function (s) {
+          if (s === target) {
+            s.classList.remove('is-animating');
+            s.classList.add('is-active');
+            s.style.transform = 'translateX(0)';
+          } else {
+            s.classList.remove('is-active', 'is-animating');
+            s.style.transform = 'translateX(0)';
+          }
+        });
+      }
+
+      function pushScreen(fromEl, toEl) {
+        closeCtx();
+        var tok = ++navToken;
+        if (navTimer) clearTimeout(navTimer);
+        fromEl.classList.remove('is-active');
+        fromEl.classList.add('is-animating');
+        fromEl.style.transform = 'translateX(0)';
+        toEl.classList.remove('is-active');
+        toEl.classList.add('is-animating');
+        toEl.style.transform = 'translateX(100%)';
+        void toEl.offsetWidth;
+        toEl.style.transform = 'translateX(0)';
+        fromEl.style.transform = 'translateX(-18%)';
+        navTimer = setTimeout(function () {
+          if (tok !== navToken) return;
+          settleScreen(toEl);
+        }, 270);
+      }
+
+      function popScreen(fromEl, toEl) {
+        closeCtx();
+        var tok = ++navToken;
+        if (navTimer) clearTimeout(navTimer);
+        toEl.classList.remove('is-active');
+        toEl.classList.add('is-animating');
+        toEl.style.transform = 'translateX(-18%)';
+        fromEl.classList.remove('is-active');
+        fromEl.classList.add('is-animating');
+        fromEl.style.transform = 'translateX(0)';
+        void toEl.offsetWidth;
+        toEl.style.transform = 'translateX(0)';
+        fromEl.style.transform = 'translateX(100%)';
+        navTimer = setTimeout(function () {
+          if (tok !== navToken) return;
+          settleScreen(toEl);
+        }, 270);
+      }
+
+      // Toast
+      var toastTimer = null;
+      function showToast(text, actionLabel, onAction) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastEl.innerHTML = '';
+        var span = document.createElement('span');
+        span.textContent = text;
+        toastEl.appendChild(span);
+        if (actionLabel && onAction) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'toast-action';
+          b.textContent = actionLabel;
+          b.addEventListener('click', function () {
+            toastEl.classList.remove('show');
+            onAction();
+          });
+          toastEl.appendChild(b);
+        }
+        toastEl.classList.add('show');
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, actionLabel ? 3600 : 2200);
+      }
+
+      // Bottom Sheet Helpers
+      var activeSheetKind = null;
+      function openSheet() {
+        var title = sheetPanel.querySelector('.sheet-title');
+        if (title) sheetPanel.setAttribute('aria-label', title.textContent);
+        sheetOverlay.removeAttribute('inert');
+        sheetOverlay.setAttribute('aria-hidden', 'false');
+        sheetOverlay.classList.add('open');
+      }
+      function closeSheet() {
+        activeSheetKind = null;
+        if (sheetPanel.contains(document.activeElement)) document.activeElement.blur();
+        sheetOverlay.classList.remove('open');
+        sheetOverlay.setAttribute('inert', '');
+        sheetOverlay.setAttribute('aria-hidden', 'true');
+      }
+      sheetBackdrop.addEventListener('click', closeSheet);
+
+      // Context Menu (Portal Clone Spotlight)
+      var heldOrigEl = null;
+      var holdTimer = null;
+      var holdX = 0;
+      var holdY = 0;
+      var holdFired = false;
+
+      function cancelPendingHold() {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      }
+
+      function closeCtx() {
+        cancelPendingHold();
+        ctxRoot.classList.remove('open');
+        ctxRoot.setAttribute('aria-hidden', 'true');
+        ctxCloneSlot.innerHTML = '';
+        ctxMenu.innerHTML = '';
+        if (heldOrigEl) {
+          heldOrigEl.classList.remove('is-held-origin');
+          heldOrigEl = null;
+        }
+      }
+
+      ctxBackdrop.addEventListener('click', closeCtx);
+      recList.addEventListener('scroll', closeCtx, { passive: true });
+      document.addEventListener('pointerup', cancelPendingHold);
+      document.addEventListener('pointercancel', cancelPendingHold);
+      window.addEventListener('resize', positionCtxMenu);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeCtx();
+          closeSheet();
+        }
+      });
+
+      // Measure only a live origin; a stale/detached card must never open at (0, 0).
+      function positionCtxMenu() {
+        if (!heldOrigEl || !ctxRoot.classList.contains('open')) return;
+        if (!heldOrigEl.isConnected || !recList.contains(heldOrigEl)) { closeCtx(); return; }
+
+        var shellRect = appShell.getBoundingClientRect();
+        var rect = heldOrigEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) { closeCtx(); return; }
+
+        ctxCloneSlot.style.left = (rect.left - shellRect.left) + 'px';
+        ctxCloneSlot.style.top = (rect.top - shellRect.top) + 'px';
+        ctxCloneSlot.style.width = rect.width + 'px';
+        ctxCloneSlot.style.height = rect.height + 'px';
+
+        var mw = ctxMenu.offsetWidth || 196;
+        var mh = ctxMenu.offsetHeight || 96;
+        var left = Math.max(16, Math.min(rect.right - shellRect.left - mw, shellRect.width - mw - 16));
+        var top = rect.bottom - shellRect.top + 8;
+        if (top + mh > shellRect.height - 16) top = rect.top - shellRect.top - mh - 8;
+        top = Math.max(16, Math.min(top, shellRect.height - mh - 16));
+        ctxMenu.style.left = left + 'px';
+        ctxMenu.style.top = top + 'px';
+      }
+
+      function openCtxMenu(cardEl, item) {
+        if (!cardEl.isConnected || !recList.contains(cardEl)) return;
+        closeCtx();
+        heldOrigEl = cardEl;
+        var clone = cardEl.cloneNode(true);
+        clone.classList.remove('is-held-origin');
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('inert', '');
+        ctxCloneSlot.appendChild(clone);
+        cardEl.classList.add('is-held-origin');
+
+        var editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'ctx-item';
+        var editTxt = document.createElement('span');
+        editTxt.textContent = t('edit');
+        editBtn.appendChild(editTxt);
+        editBtn.appendChild(svgIcon(ICON.pencil, 17, 1.8));
+        editBtn.addEventListener('click', function () {
+          closeCtx();
+          openRenameSheet(item);
+        });
+
+        var div = document.createElement('div');
+        div.className = 'ctx-divider';
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'ctx-item danger';
+        var delTxt = document.createElement('span');
+        delTxt.textContent = t('del');
+        delBtn.appendChild(delTxt);
+        delBtn.appendChild(svgIcon(ICON.trash, 17, 1.8));
+        delBtn.addEventListener('click', function () {
+          closeCtx();
+          softDelete(item);
+        });
+
+        ctxMenu.appendChild(editBtn);
+        ctxMenu.appendChild(div);
+        ctxMenu.appendChild(delBtn);
+
+        ctxRoot.classList.add('open');
+        ctxRoot.setAttribute('aria-hidden', 'false');
+        positionCtxMenu();
+      }
+
+      function softDelete(item) {
+        if (playingId === item.id) stopPlay();
+        var idx = recordings.findIndex(function (r) { return r.id === item.id; });
+        if (idx === -1) return;
+        var removed = recordings.splice(idx, 1)[0];
+        deletedItems.unshift(removed);
+        writeStore(KEYS.recordings, recordings);
+        writeStore(KEYS.deleted, deletedItems);
+        renderHome();
+        showToast(t('deletedToast'), t('undo'), function () {
+          var di = deletedItems.findIndex(function (d) { return d.id === removed.id; });
+          if (di !== -1) deletedItems.splice(di, 1);
+          recordings.splice(Math.min(idx, recordings.length), 0, removed);
+          writeStore(KEYS.recordings, recordings);
+          writeStore(KEYS.deleted, deletedItems);
+          renderHome();
+          showToast(t('restoredToast'));
+        });
+      }
+
+      function openRenameSheet(item) {
+        sheetPanel.innerHTML = '';
+        var h = document.createElement('div'); h.className = 'sheet-handle';
+        var hdr = document.createElement('div'); hdr.className = 'sheet-header';
+        hdr.appendChild(document.createElement('div'));
+        var ti = document.createElement('div'); ti.className = 'sheet-title'; ti.textContent = t('renameTitle');
+        hdr.appendChild(ti);
+        hdr.appendChild(document.createElement('div'));
+
+        var body = document.createElement('div'); body.className = 'sheet-scroll';
+        var inp = document.createElement('input');
+        inp.className = 'field-input';
+        inp.value = item.title;
+        inp.placeholder = t('renamePlaceholder');
+        body.appendChild(inp);
+
+        var foot = document.createElement('div'); foot.className = 'sheet-footer';
+        var saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-primary';
+        saveBtn.textContent = t('save');
+        saveBtn.addEventListener('click', function () {
+          var v = inp.value.trim();
+          if (v) {
+            item.title = v;
+            writeStore(KEYS.recordings, recordings);
+            renderHome();
+            showToast(t('renamedToast'));
+          }
+          closeSheet();
+        });
+        var canBtn = document.createElement('button');
+        canBtn.type = 'button';
+        canBtn.className = 'btn-secondary';
+        canBtn.textContent = t('cancel');
+        canBtn.addEventListener('click', closeSheet);
+        foot.appendChild(saveBtn);
+        foot.appendChild(canBtn);
+
+        sheetPanel.appendChild(h);
+        sheetPanel.appendChild(hdr);
+        sheetPanel.appendChild(body);
+        sheetPanel.appendChild(foot);
+        openSheet();
+        setTimeout(function () {
+          if (sheetOverlay.classList.contains('open') && sheetPanel.contains(inp)) {
+            inp.focus(); inp.select();
+          }
+        }, 360);
+      }
+
+      // Playback
+      var activeTab = 'all';
+      var playingId = null;
+      var playElapsed = 0;
+      var playTimer = null;
+
+      function fmtMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      // Playback ticks must not rebuild the list: long-press owns a live DOM card.
+      function updatePlaybackCard(card, item) {
+        var isPlaying = playingId === item.id;
+        var changed = card.classList.contains('playing') !== isPlaying;
+        card.classList.toggle('playing', isPlaying);
+
+        var button = card.querySelector('.play-btn');
+        if (button) {
+          var buttonChanged = button.classList.contains('playing') !== isPlaying;
+          button.classList.toggle('playing', isPlaying);
+          if (buttonChanged || !button.firstChild) {
+            button.replaceChildren(svgIcon(isPlaying ? ICON.pause : ICON.play, 13, 0, 'currentColor'));
+          }
+        }
+
+        var bar = card.querySelector('.rec-progress-bar');
+        if (bar) {
+          var pct = isPlaying && item.durationSec > 0 ? Math.min(100, playElapsed / item.durationSec * 100) : 0;
+          bar.style.width = pct + '%';
+        }
+        var duration = card.querySelector('.rec-duration');
+        if (duration) {
+          duration.textContent = item.duration === 'Invited' ? t('invited') :
+            (isPlaying ? fmtMMSS(Math.max(0, (item.durationSec || 0) - playElapsed)) : item.duration);
+        }
+        return changed;
+      }
+
+      function syncPlaybackUI(item) {
+        if (!item) return;
+        var layoutChanged = false;
+        recList.querySelectorAll('.rec-card').forEach(function (card) {
+          if (card.dataset.recordingId === String(item.id)) {
+            layoutChanged = updatePlaybackCard(card, item) || layoutChanged;
+          }
+        });
+        var clone = ctxCloneSlot.firstElementChild;
+        if (clone && clone.dataset.recordingId === String(item.id)) {
+          updatePlaybackCard(clone, item);
+        }
+        // When playback starts/ends, the progress row changes card height.
+        // Re-anchor the spotlight and menu even when a different card is held.
+        if (layoutChanged && heldOrigEl) positionCtxMenu();
+      }
+
+      function stopPlay() {
+        var previousId = playingId;
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        playingId = null;
+        playElapsed = 0;
+        if (previousId !== null) {
+          syncPlaybackUI(recordings.find(function (r) { return r.id === previousId; }));
+        }
+      }
+
+      function togglePlay(item) {
+        if (playingId === item.id) {
+          stopPlay();
+          return;
+        }
+        stopPlay();
+        playingId = item.id;
+        playElapsed = 0;
+        syncPlaybackUI(item);
+        var dur = Math.max(1, item.durationSec || 5);
+        playTimer = setInterval(function () {
+          playElapsed += 0.2;
+          if (playElapsed >= dur - 0.000001) {
+            stopPlay();
+          } else {
+            syncPlaybackUI(item);
+          }
+        }, 200);
+      }
+
+      function renderHome() {
+        // A genuine list refresh (search, filter, rename, delete) cancels old holds.
+        closeCtx();
+        homeTitle.textContent = t('homeTitle');
+        searchInput.placeholder = t('searchPlaceholder');
+        inviteInput.placeholder = t('pasteLink');
+        btnInvite.textContent = t('invite');
+        settingsTitle.textContent = t('settings');
+        recordTitle.textContent = t('newRecords');
+
+        tabsRow.innerHTML = '';
+        [
+          { id: 'all', lbl: t('tabAll') },
+          { id: 'recorder', lbl: t('tabRecorder') },
+          { id: 'calls', lbl: t('tabCalls') },
+          { id: 'apps', lbl: t('tabApps') }
+        ].forEach(function (tab) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tab-pill' + (activeTab === tab.id ? ' active' : '');
+          b.textContent = tab.lbl;
+          b.addEventListener('click', function () {
+            activeTab = tab.id;
+            renderHome();
+          });
+          tabsRow.appendChild(b);
+        });
+
+        if (activeTab === 'apps') {
+          fabDock.classList.add('hidden');
+          inviteDock.classList.add('visible');
+        } else {
+          fabDock.classList.remove('hidden');
+          inviteDock.classList.remove('visible');
+        }
+
+        var q = searchInput.value.trim().toLowerCase();
+        var filtered = recordings.filter(function (r) {
+          var tabOk = activeTab === 'all' || r.category === activeTab;
+          var qOk = !q || r.title.toLowerCase().indexOf(q) !== -1 || r.date.toLowerCase().indexOf(q) !== -1;
+          return tabOk && qOk;
+        });
+
+        recList.innerHTML = '';
+        if (filtered.length === 0) {
+          var em = document.createElement('div');
+          em.className = 'empty-state';
+          if (q) {
+            em.textContent = t('emptySearch');
+          } else if (activeTab === 'apps') {
+            var et = document.createElement('div');
+            et.className = 'empty-state-title';
+            et.textContent = t('emptyAppsTitle');
+            var ed = document.createElement('div');
+            ed.textContent = t('emptyAppsDesc');
+            em.appendChild(et);
+            em.appendChild(ed);
+          } else {
+            em.textContent = t('emptyTab');
+          }
+          recList.appendChild(em);
+          return;
+        }
+
+        filtered.forEach(function (item) {
+          var isPlaying = playingId === item.id;
+          var card = document.createElement('div');
+          card.className = 'rec-card' + (isPlaying ? ' playing' : '');
+          card.dataset.recordingId = String(item.id);
+
+          var pb = document.createElement('button');
+          pb.type = 'button';
+          pb.className = 'play-btn' + (isPlaying ? ' playing' : '');
+          pb.appendChild(svgIcon(isPlaying ? ICON.pause : ICON.play, 13, 0, 'currentColor'));
+          pb.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (holdFired) { holdFired = false; return; }
+            togglePlay(item);
+          });
+
+          var info = document.createElement('div');
+          info.className = 'rec-info';
+          var tr = document.createElement('div');
+          tr.className = 'rec-title-row';
+          var tt = document.createElement('span');
+          tt.className = 'rec-title';
+          tt.textContent = item.title;
+          tr.appendChild(tt);
+          if (item.badge) {
+            var bg = document.createElement('span');
+            bg.className = 'rec-badge';
+            bg.textContent = item.badge;
+            tr.appendChild(bg);
+          }
+          var dt = document.createElement('div');
+          dt.className = 'rec-date';
+          dt.textContent = item.date;
+
+          var pr = document.createElement('div');
+          pr.className = 'rec-progress';
+          var prb = document.createElement('div');
+          prb.className = 'rec-progress-bar';
+          var pct = isPlaying && item.durationSec > 0 ? Math.min(100, (playElapsed / item.durationSec) * 100) : 0;
+          prb.style.width = pct + '%';
+          pr.appendChild(prb);
+
+          info.appendChild(tr);
+          info.appendChild(dt);
+          info.appendChild(pr);
+
+          var dur = document.createElement('span');
+          dur.className = 'rec-duration';
+          dur.textContent = item.duration === 'Invited' ? t('invited') : (isPlaying ? fmtMMSS(Math.max(0, (item.durationSec || 0) - playElapsed)) : item.duration);
+
+          card.appendChild(pb);
+          card.appendChild(info);
+          card.appendChild(dur);
+
+          card.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0 || e.isPrimary === false) return;
+            holdFired = false;
+            holdX = e.clientX;
+            holdY = e.clientY;
+            cancelPendingHold();
+            holdTimer = setTimeout(function () {
+              holdTimer = null;
+              if (!card.isConnected || !recList.contains(card)) return;
+              holdFired = true;
+              openCtxMenu(card, item);
+            }, 420);
+          });
+          card.addEventListener('pointermove', function (e) {
+            if (!holdTimer) return;
+            if (Math.hypot(e.clientX - holdX, e.clientY - holdY) > 10) {
+              cancelPendingHold();
+            }
+          });
+          card.addEventListener('pointerleave', cancelPendingHold);
+          card.addEventListener('pointerup', cancelPendingHold);
+          card.addEventListener('pointercancel', cancelPendingHold);
+          card.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+            openCtxMenu(card, item);
+          });
+
+          recList.appendChild(card);
+        });
+      }
+
+      searchInput.addEventListener('input', renderHome);
+
+      btnInvite.addEventListener('click', function () {
+        var url = inviteInput.value.trim();
+        if (!url) {
+          showToast(t('linkRequired'));
+          inviteInput.focus();
+          return;
+        }
+        var d = new Date();
+        var title = url.indexOf('zoom') !== -1 ? 'Zoom' : (url.indexOf('teams') !== -1 ? 'Microsoft Teams' : 'Google Meet');
+        recordings.unshift({
+          id: 'app-' + Date.now(),
+          title: title,
+          date: String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getFullYear()).slice(-2),
+          duration: 'Invited',
+          durationSec: 0,
+          category: 'apps',
+          badge: settings.agentDisplayName || 'Notula Agent'
+        });
+        writeStore(KEYS.recordings, recordings);
+        inviteInput.value = '';
+        renderHome();
+        showToast(t('inviteSent'));
+      });
+
+      // Live Recording Screen
+      var recActive = false;
+      var recStart = 0;
+      var recElapsed = 0;
+      var recRaf = null;
+      var waveBars = [];
+      var lastBarAt = 0;
+      var audioCtx = null;
+      var analyser = null;
+      var micStream = null;
+      var freqBuf = null;
+
+      function fmtTimer(ms) {
+        var cs = Math.floor(ms / 10);
+        var c = String(cs % 100).padStart(2, '0');
+        var sec = Math.floor(cs / 100);
+        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0') + '.' + c;
+      }
+
+      function sizeCanvas() {
+        var r = waveCanvas.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        waveCanvas.width = Math.max(1, Math.floor(r.width * dpr));
+        waveCanvas.height = Math.max(1, Math.floor(r.height * dpr));
+        waveCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawWave(ms) {
+        var ctx = waveCanvas.getContext('2d');
+        var w = waveCanvas.clientWidth;
+        var h = waveCanvas.clientHeight;
+        if (!w || !h) return;
+        var cs = getComputedStyle(document.documentElement);
+        var cAct = cs.getPropertyValue('--wave-active').trim() || '#8e99aa';
+        var cIdle = cs.getPropertyValue('--wave-idle').trim() || '#dcdfe5';
+        var cHead = cs.getPropertyValue('--wave-head').trim() || '#cfd4dc';
+        var cTxt = cs.getPropertyValue('--text-secondary').trim() || '#8a8d93';
+
+        ctx.clearRect(0, 0, w, h);
+        var midY = h * 0.46;
+        var cx = w * 0.5;
+        var step = 5;
+
+        ctx.fillStyle = cIdle;
+        for (var rx = cx + step; rx < w; rx += step) {
+          ctx.fillRect(rx - 1, midY - 3, 2, 6);
+        }
+
+        ctx.fillStyle = cAct;
+        var maxB = Math.ceil(cx / step);
+        for (var i = 0; i < maxB; i++) {
+          var idx = waveBars.length - 1 - i;
+          if (idx < 0) break;
+          var bh = Math.max(5, waveBars[idx] * (h * 0.56));
+          ctx.fillRect(cx - (i + 1) * step - 1, midY - bh / 2, 2, bh);
+        }
+
+        ctx.strokeStyle = cHead;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, midY - h * 0.34);
+        ctx.lineTo(cx, midY + h * 0.34);
+        ctx.stroke();
+        ctx.fillStyle = cHead;
+        ctx.beginPath();
+        ctx.arc(cx, midY - h * 0.34, 2.5, 0, Math.PI * 2);
+        ctx.arc(cx, midY + h * 0.34, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        var curS = ms / 1000;
+        var pps = 56;
+        ctx.fillStyle = cTxt;
+        ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        for (var s = Math.max(1, Math.floor(curS - cx / pps)); s <= Math.ceil(curS + (w - cx) / pps); s++) {
+          var lx = cx + (s - curS) * pps;
+          ctx.fillText(s === 1 ? '01' : fmtMMSS(s), lx, midY + h * 0.34 + 18);
+        }
+      }
+
+      function tickRec(now) {
+        if (!recActive) return;
+        recElapsed = performance.now() - recStart;
+        recTimerEl.textContent = fmtTimer(recElapsed);
+        if (now - lastBarAt >= 85) {
+          lastBarAt = now;
+          var amp = 0.2;
+          if (analyser && freqBuf) {
+            analyser.getByteFrequencyData(freqBuf);
+            var sum = 0;
+            for (var i = 0; i < freqBuf.length; i++) sum += freqBuf[i];
+            amp = Math.min(1, Math.max(0.08, (sum / (freqBuf.length * 255)) * 2.4));
+          } else {
+            var tm = now / 1000;
+            amp = Math.min(0.95, 0.12 + Math.abs(Math.sin(tm * 2.5) * Math.sin(tm * 0.9)) * 0.55 + (Math.abs(Math.sin(tm * 8.2)) > 0.9 ? 0.32 : 0));
+          }
+          waveBars.push(amp);
+          if (waveBars.length > 260) waveBars.shift();
+        }
+        drawWave(recElapsed);
+        recRaf = requestAnimationFrame(tickRec);
+      }
+
+      function stopMic() {
+        try {
+          if (micStream) micStream.getTracks().forEach(function (tr) { tr.stop(); });
+        } catch (e) {}
+        try {
+          if (audioCtx) audioCtx.close();
+        } catch (e) {}
+        micStream = null;
+        audioCtx = null;
+        analyser = null;
+        freqBuf = null;
+      }
+
+      btnStartRec.addEventListener('click', function () {
+        stopPlay();
+        recQualityEl.textContent = settings.quality === 'High' ? t('vHigh') : (settings.quality === 'Lossless' ? t('vLoss') : t('vStd'));
+        recHintEl.textContent = t('micSim');
+        if (settings.consentReminder) showToast(t('consentToast'));
+        waveBars = [];
+        recElapsed = 0;
+        lastBarAt = 0;
+        recStart = performance.now();
+        recActive = true;
+        recTimerEl.textContent = '00:00.00';
+        pushScreen(screenHome, screenRecord);
+        setTimeout(function () { sizeCanvas(); drawWave(0); }, 60);
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+              if (!recActive) { stream.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+              micStream = stream;
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) {
+                audioCtx = new AC();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64;
+                audioCtx.createMediaStreamSource(stream).connect(analyser);
+                freqBuf = new Uint8Array(analyser.frequencyBinCount);
+                recHintEl.textContent = t('micLive');
+              }
+            }).catch(function () {});
+          }
+        } catch (e) {}
+        recRaf = requestAnimationFrame(tickRec);
+      });
+
+      function exitRecord(shouldSave) {
+        var elapsed = recElapsed;
+        recActive = false;
+        if (recRaf) { cancelAnimationFrame(recRaf); recRaf = null; }
+        stopMic();
+        popScreen(screenRecord, screenHome);
+        if (shouldSave) {
+          var d = new Date();
+          var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          var sec = Math.max(1, Math.round(elapsed / 1000));
+          var newItem = {
+            id: 'rec-' + Date.now(),
+            title: days[d.getDay()] + ' ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'),
+            date: String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getFullYear()).slice(-2),
+            durationSec: sec,
+            duration: fmtMMSS(sec),
+            category: 'recorder'
+          };
+          recordings.unshift(newItem);
+          writeStore(KEYS.recordings, recordings);
+          renderHome();
+          if (settings.nameManually) {
+            setTimeout(function () { openRenameSheet(newItem); }, 290);
+          } else {
+            showToast(t('recSaved'));
+          }
+        }
+      }
+
+      btnRecordBack.addEventListener('click', function () { exitRecord(false); });
+      btnStopRec.addEventListener('click', function () { exitRecord(true); });
+
+      // Models Helpers & Background Download State
+      var dlProgress = {};
+      var dlTimers = {};
+
+      function findModel(id) {
+        var all = CHAT_MODELS.concat(VOICE_MODELS);
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].id === id) return all[i];
+        }
+        return all[0];
+      }
+
+      function getModelsSubtitle() {
+        var cm = findModel(settings.chatModelId) || CHAT_MODELS[0];
+        var vm = findModel(settings.voiceModelId) || VOICE_MODELS[0];
+        return cm.name + ' · ' + vm.name;
+      }
+
+      function calcLocalStorageMB() {
+        var total = 0;
+        downloadedModels.forEach(function (id) {
+          var m = findModel(id);
+          if (m && !m.builtIn) total += m.sizeMB;
+        });
+        return total;
+      }
+
+      function fmtStorage(mb) {
+        if (mb >= 1024) return (mb / 1024).toFixed(1) + ' GB';
+        return mb + ' MB';
+      }
+
+      function startModelDownload(m) {
+        if (dlTimers[m.id]) return;
+        dlProgress[m.id] = 4;
+        if (activeSheetKind === 'models') renderModelsSheet();
+        dlTimers[m.id] = setInterval(function () {
+          dlProgress[m.id] = Math.min(100, (dlProgress[m.id] || 0) + Math.floor(8 + Math.random() * 14));
+          if (dlProgress[m.id] >= 100) {
+            clearInterval(dlTimers[m.id]);
+            delete dlTimers[m.id];
+            delete dlProgress[m.id];
+            if (downloadedModels.indexOf(m.id) === -1) downloadedModels.push(m.id);
+            writeStore(KEYS.models, downloadedModels);
+            showToast(m.name + ' ' + t('downloadDone'));
+          }
+          if (activeSheetKind === 'models') renderModelsSheet();
+        }, 200);
+      }
+
+      function cancelModelDownload(id) {
+        if (dlTimers[id]) { clearInterval(dlTimers[id]); delete dlTimers[id]; }
+        delete dlProgress[id];
+        if (activeSheetKind === 'models') renderModelsSheet();
+      }
+
+      function uninstallModel(m, isVoice) {
+        downloadedModels = downloadedModels.filter(function (id) { return id !== m.id; });
+        writeStore(KEYS.models, downloadedModels);
+        if (isVoice && settings.voiceModelId === m.id) settings.voiceModelId = 'whisper-large-v3';
+        if (!isVoice && settings.chatModelId === m.id) settings.chatModelId = 'notula-lite-flash';
+        saveAll();
+        renderSettings();
+        showToast(m.name + ' ' + t('uninstalled'));
+        if (activeSheetKind === 'models') renderModelsSheet();
+      }
+
+      function renderModelsSheet() {
+        activeSheetKind = 'models';
+        sheetPanel.innerHTML = '';
+
+        var h = document.createElement('div'); h.className = 'sheet-handle';
+        var hdr = document.createElement('div'); hdr.className = 'sheet-header';
+        hdr.appendChild(document.createElement('div'));
+        var ti = document.createElement('div'); ti.className = 'sheet-title'; ti.textContent = t('modelsTitle');
+        var xBtn = document.createElement('button'); xBtn.type = 'button'; xBtn.className = 'btn-circle';
+        xBtn.appendChild(svgIcon(ICON.close, 16, 2.2));
+        xBtn.addEventListener('click', closeSheet);
+        hdr.appendChild(ti);
+        hdr.appendChild(xBtn);
+
+        var sc = document.createElement('div'); sc.className = 'sheet-scroll';
+
+        var pbar = document.createElement('div'); pbar.className = 'privacy-bar';
+        pbar.appendChild(svgIcon(ICON.shield, 20, 1.9));
+        var ptxtWrap = document.createElement('div');
+        var ptxt = document.createElement('div'); ptxt.className = 'privacy-bar-text'; ptxt.textContent = t('modelsPrivacy');
+        var stLine = document.createElement('div'); stLine.className = 'storage-line';
+        stLine.textContent = t('localStorage') + ': ' + fmtStorage(calcLocalStorageMB()) + ' ' + t('used');
+        ptxtWrap.appendChild(ptxt);
+        ptxtWrap.appendChild(stLine);
+        pbar.appendChild(ptxtWrap);
+        sc.appendChild(pbar);
+
+        function buildGroup(labelText, list, isVoice) {
+          var lbl = document.createElement('div'); lbl.className = 'model-sec-label'; lbl.textContent = labelText;
+          sc.appendChild(lbl);
+          var card = document.createElement('div'); card.className = 'sheet-list';
+
+          list.forEach(function (m) {
+            var isInstalled = m.builtIn || downloadedModels.indexOf(m.id) !== -1;
+            var isSelected = isVoice ? settings.voiceModelId === m.id : settings.chatModelId === m.id;
+            var pct = dlProgress[m.id];
+            var isDownloading = typeof pct === 'number';
+
+            var row = document.createElement('div'); row.className = 'model-row';
+            var left = document.createElement('div'); left.className = 'model-left';
+            var nm = document.createElement('div'); nm.className = 'model-name'; nm.textContent = m.name;
+            var badges = document.createElement('div'); badges.className = 'model-badges';
+            var b = document.createElement('span');
+            if (m.builtIn) {
+              b.className = 'badge-chip builtin'; b.textContent = t('builtIn');
+            } else if (isInstalled) {
+              b.className = 'badge-chip installed'; b.textContent = t('installed');
+            } else {
+              b.className = 'badge-chip'; b.textContent = t('local') + ' · ~' + m.label;
+            }
+            badges.appendChild(b);
+            left.appendChild(nm);
+            left.appendChild(badges);
+
+            if (isDownloading) {
+              var tr = document.createElement('div'); tr.className = 'dl-track';
+              var fl = document.createElement('div'); fl.className = 'dl-fill'; fl.style.width = pct + '%';
+              tr.appendChild(fl);
+              var dt = document.createElement('div'); dt.className = 'dl-text';
+              dt.textContent = t('downloading') + ' · ' + pct + '%';
+              left.appendChild(tr);
+              left.appendChild(dt);
+            }
+
+            var right = document.createElement('div'); right.className = 'model-right';
+            if (isDownloading) {
+              var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn-icon-rm';
+              cb.textContent = '×';
+              cb.addEventListener('click', function (e) { e.stopPropagation(); cancelModelDownload(m.id); });
+              right.appendChild(cb);
+            } else if (!isInstalled) {
+              var db = document.createElement('button'); db.type = 'button'; db.className = 'btn-dl';
+              db.textContent = t('download');
+              db.addEventListener('click', function (e) { e.stopPropagation(); startModelDownload(m); });
+              right.appendChild(db);
+            } else {
+              if (isSelected) {
+                var chk = svgIcon(ICON.check, 18, 2.5);
+                chk.style.color = 'var(--accent)';
+                right.appendChild(chk);
+              }
+              if (!m.builtIn) {
+                var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn-trash';
+                tb.appendChild(svgIcon(ICON.trash, 14, 2));
+                tb.addEventListener('click', function (e) { e.stopPropagation(); uninstallModel(m, isVoice); });
+                right.appendChild(tb);
+              }
+            }
+
+            row.appendChild(left);
+            row.appendChild(right);
+            row.addEventListener('click', function () {
+              if (!isInstalled) {
+                showToast(t('downloadFirst'));
+                return;
+              }
+              if (isVoice) settings.voiceModelId = m.id;
+              else settings.chatModelId = m.id;
+              saveAll();
+              renderSettings();
+              renderModelsSheet();
+            });
+            card.appendChild(row);
+          });
+          sc.appendChild(card);
+        }
+
+        buildGroup(t('secChatModel'), CHAT_MODELS, false);
+        buildGroup(t('secVoiceModel'), VOICE_MODELS, true);
+
+        var foot = document.createElement('div'); foot.className = 'sheet-footer';
+        var doneBtn = document.createElement('button'); doneBtn.type = 'button'; doneBtn.className = 'btn-primary';
+        doneBtn.textContent = t('done');
+        doneBtn.addEventListener('click', closeSheet);
+        foot.appendChild(doneBtn);
+
+        sheetPanel.appendChild(h);
+        sheetPanel.appendChild(hdr);
+        sheetPanel.appendChild(sc);
+        sheetPanel.appendChild(foot);
+        openSheet();
+      }
+
+      // Generic Select & Upgrade Sheets
+      function openSelectSheet(titleText, options, currentVal, onPick) {
+        activeSheetKind = 'select';
+        sheetPanel.innerHTML = '';
+        var h = document.createElement('div'); h.className = 'sheet-handle';
+        var hdr = document.createElement('div'); hdr.className = 'sheet-header';
+        hdr.appendChild(document.createElement('div'));
+        var ti = document.createElement('div'); ti.className = 'sheet-title'; ti.textContent = titleText;
+        hdr.appendChild(ti);
+        hdr.appendChild(document.createElement('div'));
+        var sc = document.createElement('div'); sc.className = 'sheet-scroll';
+        var list = document.createElement('div'); list.className = 'sheet-list';
+
+        options.forEach(function (opt) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sheet-opt' + (currentVal === opt.value ? ' selected' : '');
+          var sp = document.createElement('span'); sp.textContent = opt.label;
+          b.appendChild(sp);
+          if (currentVal === opt.value) b.appendChild(svgIcon(ICON.check, 18, 2.4));
+          b.addEventListener('click', function () {
+            closeSheet();
+            onPick(opt.value);
+          });
+          list.appendChild(b);
+        });
+        sc.appendChild(list);
+        sheetPanel.appendChild(h);
+        sheetPanel.appendChild(hdr);
+        sheetPanel.appendChild(sc);
+        openSheet();
+      }
+
+      function openAgentNameSheet() {
+        activeSheetKind = 'agent-name';
+        sheetPanel.innerHTML = '';
+
+        var handle = document.createElement('div'); handle.className = 'sheet-handle';
+        var header = document.createElement('div'); header.className = 'sheet-header';
+        header.appendChild(document.createElement('div'));
+        var title = document.createElement('div'); title.className = 'sheet-title';
+        title.textContent = t('iAgentName');
+        header.appendChild(title);
+        header.appendChild(document.createElement('div'));
+
+        var form = document.createElement('form');
+        form.className = 'sheet-scroll sheet-name-form';
+        form.id = 'agent-name-form';
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'field-input';
+        input.value = settings.agentDisplayName;
+        input.placeholder = t('iAgentName');
+        input.autocomplete = 'off';
+        input.setAttribute('aria-label', t('iAgentName'));
+        input.setAttribute('aria-describedby', 'agent-name-hint');
+        input.required = true;
+        var hint = document.createElement('div');
+        hint.className = 'sheet-name-hint'; hint.id = 'agent-name-hint';
+        hint.textContent = t('sAgentName');
+        form.appendChild(input);
+        form.appendChild(hint);
+
+        var footer = document.createElement('div'); footer.className = 'sheet-footer';
+        var saveButton = document.createElement('button');
+        saveButton.type = 'submit'; saveButton.className = 'btn-primary';
+        saveButton.setAttribute('form', form.id);
+        saveButton.textContent = t('save');
+        footer.appendChild(saveButton);
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var name = input.value.trim();
+          if (!name) { input.focus(); return; }
+          settings.agentDisplayName = name;
+          saveAll();
+          renderSettings();
+          closeSheet();
+        });
+
+        sheetPanel.appendChild(handle);
+        sheetPanel.appendChild(header);
+        sheetPanel.appendChild(form);
+        sheetPanel.appendChild(footer);
+        openSheet();
+      }
+
+      function openUpgradeSheet() {
+        activeSheetKind = 'upgrade';
+        sheetPanel.innerHTML = '';
+        var h = document.createElement('div'); h.className = 'sheet-handle';
+        var hdr = document.createElement('div'); hdr.className = 'sheet-header';
+        hdr.appendChild(document.createElement('div'));
+        var ti = document.createElement('div'); ti.className = 'sheet-title'; ti.textContent = t('upgradeTitle');
+        hdr.appendChild(ti);
+        hdr.appendChild(document.createElement('div'));
+        var sc = document.createElement('div'); sc.className = 'sheet-scroll';
+        var p = document.createElement('p');
+        p.style.cssText = 'text-align:center;font-size:14px;color:var(--text-secondary);line-height:1.45;padding:4px 8px 12px;';
+        p.textContent = t('upgradeDesc');
+        sc.appendChild(p);
+        var foot = document.createElement('div'); foot.className = 'sheet-footer';
+        var ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn-primary';
+        ub.textContent = t('upgradeBtn');
+        ub.addEventListener('click', function () {
+          settings.isPro = true;
+          settings.quality = 'High';
+          saveAll();
+          closeSheet();
+          renderSettings();
+          showToast(t('upgraded'));
+        });
+        var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn-secondary';
+        cb.textContent = t('cancel');
+        cb.addEventListener('click', closeSheet);
+        foot.appendChild(ub);
+        foot.appendChild(cb);
+        sheetPanel.appendChild(h);
+        sheetPanel.appendChild(hdr);
+        sheetPanel.appendChild(sc);
+        sheetPanel.appendChild(foot);
+        openSheet();
+      }
+
+      // Settings Screen (7 Sections, 28 Rows, Zero Dividers)
+      function renderSettings() {
+        settingsTitle.textContent = t('settings');
+        settingsBody.innerHTML = '';
+
+        var sections = [
+          {
+            lbl: t('secAccount'),
+            rows: [
+              { title: t('iProfile'), sub: t('sProfile'), type: 'nav', route: 'profile' },
+              { title: t('iPlan'), sub: settings.isPro ? t('sPlanPro') : t('sPlanFree'), type: 'nav', route: 'plan' }
+            ]
+          },
+          {
+            lbl: t('secGeneral'),
+            rows: [
+              {
+                title: t('iLang'), type: 'sel', val: settings.language,
+                onClick: function () {
+                  openSelectSheet(t('iLang'), [
+                    { value: 'English', label: 'English' },
+                    { value: 'Bahasa Indonesia', label: 'Bahasa Indonesia' },
+                    { value: 'Español', label: 'Español' },
+                    { value: '日本語', label: '日本語' }
+                  ], settings.language, function (v) {
+                    settings.language = v; saveAll(); renderHome(); renderSettings();
+                  });
+                }
+              },
+              {
+                title: t('iAppearance'), type: 'sel',
+                val: settings.appearance === 'Dark' ? t('vDark') : (settings.appearance === 'Light' ? t('vLight') : t('vSystem')),
+                onClick: function () {
+                  openSelectSheet(t('iAppearance'), [
+                    { value: 'System', label: t('vSystem') },
+                    { value: 'Light', label: t('vLight') },
+                    { value: 'Dark', label: t('vDark') }
+                  ], settings.appearance, function (v) {
+                    settings.appearance = v; saveAll(); applyTheme(); renderSettings();
+                  });
+                }
+              },
+              {
+                title: t('iModel'), sub: getModelsSubtitle(), type: 'sel', val: '',
+                onClick: renderModelsSheet
+              }
+            ]
+          },
+          {
+            lbl: t('secRecording'),
+            rows: [
+              {
+                title: t('iCapture'), sub: t('sCapture'), type: 'sel',
+                val: settings.captureMode === 'Online meeting' ? t('vOnline') : (settings.captureMode === 'Upload' ? t('vUpload') : t('vInPerson')),
+                onClick: function () {
+                  openSelectSheet(t('iCapture'), [
+                    { value: 'In-person', label: t('vInPerson') },
+                    { value: 'Online meeting', label: t('vOnline') },
+                    { value: 'Upload', label: t('vUpload') }
+                  ], settings.captureMode, function (v) { settings.captureMode = v; saveAll(); renderSettings(); });
+                }
+              },
+              {
+                title: t('iMic'), type: 'sel', val: settings.microphone === 'Default Microphone' ? t('vDefMic') : settings.microphone,
+                onClick: function () {
+                  openSelectSheet(t('iMic'), [
+                    { value: 'Default Microphone', label: t('vDefMic') },
+                    { value: 'Built-in Mic', label: 'Built-in Mic' },
+                    { value: 'USB Mic', label: 'USB Mic' }
+                  ], settings.microphone, function (v) { settings.microphone = v; saveAll(); renderSettings(); });
+                }
+              },
+              { title: t('iMute'), type: 'tog', key: 'muteAppSounds' },
+              { title: t('iManual'), sub: t('sManual'), type: 'tog', key: 'nameManually' },
+              { title: t('iConsent'), sub: t('sConsent'), type: 'tog', key: 'consentReminder' },
+              {
+                title: t('iFormat'), type: 'sel', val: settings.format,
+                onClick: function () {
+                  openSelectSheet(t('iFormat'), [
+                    { value: 'M4A', label: 'M4A' },
+                    { value: 'WAV', label: 'WAV' },
+                    { value: 'MP3', label: 'MP3' }
+                  ], settings.format, function (v) { settings.format = v; saveAll(); renderSettings(); });
+                }
+              },
+              {
+                title: t('iQuality'), sub: settings.isPro ? '' : t('sUpgrade'), type: 'sel',
+                locked: !settings.isPro,
+                val: settings.quality === 'High' ? t('vHigh') : (settings.quality === 'Lossless' ? t('vLoss') : t('vStd')),
+                onClick: function () {
+                  if (!settings.isPro) { openUpgradeSheet(); return; }
+                  openSelectSheet(t('iQuality'), [
+                    { value: 'Standard', label: t('vStd') },
+                    { value: 'High', label: t('vHigh') },
+                    { value: 'Lossless', label: t('vLoss') }
+                  ], settings.quality, function (v) { settings.quality = v; saveAll(); renderSettings(); });
+                }
+              }
+            ]
+          },
+          {
+            lbl: t('secTranscription'),
+            rows: [
+              {
+                title: t('iSpoken'), type: 'sel', val: settings.spokenLanguage === 'Auto-detect' ? t('vAuto') : settings.spokenLanguage,
+                onClick: function () {
+                  openSelectSheet(t('iSpoken'), [
+                    { value: 'Auto-detect', label: t('vAuto') },
+                    { value: 'English', label: 'English' },
+                    { value: 'Bahasa Indonesia', label: 'Bahasa Indonesia' },
+                    { value: 'Español', label: 'Español' },
+                    { value: '日本語', label: '日本語' }
+                  ], settings.spokenLanguage, function (v) { settings.spokenLanguage = v; saveAll(); renderSettings(); });
+                }
+              },
+              { title: t('iSpeakers'), sub: t('sSpeakers'), type: 'tog', key: 'identifySpeakers' },
+              { title: t('iVoices'), sub: t('sVoices'), type: 'nav', route: 'voices' },
+              { title: t('iVocab'), sub: t('sVocab'), type: 'nav', route: 'vocab' }
+            ]
+          },
+          {
+            lbl: t('secAgent'),
+            rows: [
+              {
+                title: t('iSummaryLang'), type: 'sel', val: settings.summaryLanguage === 'Same as meeting' ? t('vSame') : settings.summaryLanguage,
+                onClick: function () {
+                  openSelectSheet(t('iSummaryLang'), [
+                    { value: 'Same as meeting', label: t('vSame') },
+                    { value: 'English', label: 'English' },
+                    { value: 'Bahasa Indonesia', label: 'Bahasa Indonesia' },
+                    { value: 'Español', label: 'Español' },
+                    { value: '日本語', label: '日本語' }
+                  ], settings.summaryLanguage, function (v) { settings.summaryLanguage = v; saveAll(); renderSettings(); });
+                }
+              },
+              { title: t('iDraft'), sub: t('sAfter'), type: 'tog', key: 'draftMinutes' },
+              { title: t('iActions'), sub: t('sAfter'), type: 'tog', key: 'extractActions' },
+              { title: t('iTemplate'), type: 'nav', route: 'template' }
+            ]
+          },
+          {
+            lbl: t('secOnline'),
+            rows: [
+              { title: t('iCalendars'), type: 'nav', route: 'calendars' },
+              { title: t('iAutoJoin'), sub: t('sAutoJoin'), type: 'tog', key: 'autoJoin' },
+              { title: t('iAgentName'), sub: t('sAgentName'), type: 'sel', val: settings.agentDisplayName, onClick: openAgentNameSheet }
+            ]
+          },
+          {
+            lbl: t('secPrivacy'),
+            rows: [
+              {
+                title: t('iAutoDel'), sub: t('sAutoDel'), type: 'sel',
+                val: settings.autoDeleteAudio === '7 days' ? t('v7d') : (settings.autoDeleteAudio === '30 days' ? t('v30d') : (settings.autoDeleteAudio === '90 days' ? t('v90d') : t('vNever'))),
+                onClick: function () {
+                  openSelectSheet(t('iAutoDel'), [
+                    { value: 'Never', label: t('vNever') },
+                    { value: '7 days', label: t('v7d') },
+                    { value: '30 days', label: t('v30d') },
+                    { value: '90 days', label: t('v90d') }
+                  ], settings.autoDeleteAudio, function (v) { settings.autoDeleteAudio = v; saveAll(); renderSettings(); });
+                }
+              },
+              { title: t('iDelSynced'), type: 'nav', route: 'del-synced' },
+              { title: t('iRecDeleted'), type: 'nav', route: 'rec-deleted' },
+              { title: t('iExport'), type: 'nav', route: 'export' },
+              { title: t('iPrivacy'), type: 'nav', route: 'privacy' }
+            ]
+          }
+        ];
+
+        sections.forEach(function (sec) {
+          var sEl = document.createElement('section'); sEl.className = 's-section';
+          var lb = document.createElement('div'); lb.className = 's-section-label'; lb.textContent = sec.lbl;
+          var card = document.createElement('div'); card.className = 's-card';
+
+          sec.rows.forEach(function (r) {
+            var row = document.createElement(r.type === 'tog' ? 'div' : 'button');
+            row.className = 's-row' + (r.type === 'tog' ? ' static' : '') + (r.locked ? ' locked' : '');
+            if (r.type !== 'tog') row.type = 'button';
+
+            var left = document.createElement('div'); left.className = 's-row-left';
+            var ti = document.createElement('span'); ti.className = 's-row-title'; ti.textContent = r.title;
+            left.appendChild(ti);
+            if (r.sub) {
+              var sb = document.createElement('span'); sb.className = 's-row-sub'; sb.textContent = r.sub;
+              left.appendChild(sb);
+            }
+
+            var right = document.createElement('div'); right.className = 's-row-right';
+            if (r.type === 'tog') {
+              var tg = document.createElement('button');
+              tg.type = 'button';
+              tg.className = 'toggle';
+              tg.setAttribute('role', 'switch');
+              tg.setAttribute('aria-checked', String(Boolean(settings[r.key])));
+              var kn = document.createElement('span'); kn.className = 'toggle-knob';
+              tg.appendChild(kn);
+              tg.addEventListener('click', function () {
+                settings[r.key] = !settings[r.key];
+                tg.setAttribute('aria-checked', String(settings[r.key]));
+                saveAll();
+              });
+              right.appendChild(tg);
+            } else if (r.type === 'sel') {
+              if (r.val) {
+                var vl = document.createElement('span'); vl.className = 's-val'; vl.textContent = r.val;
+                right.appendChild(vl);
+              }
+              var ch = document.createElement('span'); ch.className = 's-chev';
+              ch.appendChild(svgIcon(ICON.chevSelect, 14, 2));
+              right.appendChild(ch);
+              row.addEventListener('click', r.onClick);
+            } else {
+              if (r.val) {
+                var rv = document.createElement('span'); rv.className = 's-val'; rv.textContent = r.val;
+                right.appendChild(rv);
+              }
+              var nc = document.createElement('span'); nc.className = 's-chev';
+              nc.appendChild(svgIcon(ICON.chevRight, 16, 2));
+              right.appendChild(nc);
+              row.addEventListener('click', function () { openSub(r.route, r.title); });
+            }
+
+            row.appendChild(left);
+            row.appendChild(right);
+            card.appendChild(row);
+          });
+
+          sEl.appendChild(lb);
+          sEl.appendChild(card);
+          settingsBody.appendChild(sEl);
+        });
+      }
+
+      // All 11 Navigate Sub-Pages
+      function detailText(tag, cls, value) {
+        var el = document.createElement(tag);
+        el.className = cls;
+        el.textContent = value;
+        return el;
+      }
+
+      function detailButton(cls, label, onClick) {
+        var el = detailText('button', cls, label);
+        el.type = 'button';
+        if (onClick) el.addEventListener('click', onClick);
+        return el;
+      }
+
+      function detailRow(title, subtitle) {
+        var row = document.createElement('div'); row.className = 's-row static';
+        var left = document.createElement('div'); left.className = 's-row-left';
+        left.appendChild(detailText('span', 's-row-title', title));
+        if (subtitle) left.appendChild(detailText('span', 's-row-sub', subtitle));
+        row.appendChild(left);
+        return row;
+      }
+
+      function exportDetailData(format) {
+        var data = JSON.stringify({ recordings: recordings, settings: settings }, null, 2);
+        if (format === 'PDF') {
+          // Use the browser's built-in Save as PDF dialog without external dependencies.
+          var frame = document.createElement('iframe');
+          frame.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;';
+          document.body.appendChild(frame);
+          var doc = frame.contentDocument;
+          doc.title = 'Notula export';
+          var style = doc.createElement('style');
+          style.textContent = 'body{font:14px system-ui;color:#111;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px monospace}';
+          doc.head.appendChild(style);
+          var h = doc.createElement('h1'); h.textContent = 'Notula export';
+          var pre = doc.createElement('pre'); pre.textContent = data;
+          doc.body.appendChild(h); doc.body.appendChild(pre);
+          frame.contentWindow.addEventListener('afterprint', function () { frame.remove(); }, { once: true });
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          return;
+        }
+        var isMarkdown = format === 'Markdown';
+        var content = isMarkdown ? '# Notula export\n\n`'+'``json\n' + data + '\n`'+'``\n' : data;
+        var blob = new Blob([content], { type: isMarkdown ? 'text/markdown;charset=utf-8' : 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url; link.download = 'notula-export.' + (isMarkdown ? 'md' : 'json');
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast(t('exportDone'));
+      }
+
+      function openSub(route, titleText) {
+        var alreadyOpen = screenSubpage.classList.contains('is-active');
+        subpageTitle.textContent = titleText;
+        subpageBody.innerHTML = '';
+        subpageFooter.innerHTML = '';
+        subpageFooter.hidden = true;
+        var redesigned = ['profile', 'plan', 'voices', 'vocab', 'del-synced'].indexOf(route) !== -1;
+        screenSubpage.classList.toggle('detail-layout', redesigned);
+        screenSubpage.dataset.route = route;
+        var card = document.createElement('div'); card.className = redesigned ? 'detail-content' : 's-card';
+        function addFooter(el) {
+          subpageFooter.hidden = false;
+          subpageFooter.appendChild(el);
+        }
+
+        if (route === 'profile') {
+          function initials(value) {
+            return value.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return Array.from(part)[0]; }).join('').toUpperCase();
+          }
+          var avatar = detailText('div', 'detail-avatar', initials(profile.name));
+          avatar.setAttribute('aria-hidden', 'true');
+          var g1 = document.createElement('div'); g1.className = 'field-group';
+          var l1 = detailText('label', 'field-label', t('detailFullName')); l1.htmlFor = 'detail-full-name';
+          var i1 = document.createElement('input'); i1.className = 'field-input'; i1.id = 'detail-full-name'; i1.value = profile.name;
+          i1.autocomplete = 'name';
+          i1.addEventListener('input', function () { avatar.textContent = initials(i1.value); });
+          g1.appendChild(l1); g1.appendChild(i1);
+          var g2 = document.createElement('div'); g2.className = 'field-group';
+          var l2 = detailText('label', 'field-label', t('detailEmail')); l2.htmlFor = 'detail-email';
+          var i2 = document.createElement('input'); i2.className = 'field-input'; i2.id = 'detail-email'; i2.type = 'email'; i2.value = profile.email;
+          i2.autocomplete = 'email';
+          g2.appendChild(l2); g2.appendChild(i2);
+          card.appendChild(avatar); card.appendChild(g1); card.appendChild(g2);
+          addFooter(detailButton('btn-primary', t('detailSaveProfile'), function () {
+            if (!i2.checkValidity()) { i2.reportValidity(); return; }
+            profile.name = i1.value.trim() || profile.name;
+            profile.email = i2.value.trim() || profile.email;
+            writeStore(KEYS.profile, profile);
+            showToast(t('save'));
+            popScreen(screenSubpage, screenSettings);
+          }));
+        } else if (route === 'plan') {
+          card.appendChild(detailText('div', 'detail-label', t('detailCurrentPlan')));
+          card.appendChild(detailText('span', 'detail-plan-badge', settings.isPro ? t('detailPro') : t('sPlanFree')));
+          card.appendChild(detailText('div', 's-row-title', settings.isPro ? t('detailUnlimited') : t('detailMonthly')));
+          var track = document.createElement('div'); track.className = 'detail-usage-track';
+          var fill = document.createElement('span'); fill.style.width = settings.isPro ? '18%' : '42%'; track.appendChild(fill);
+          if (!settings.isPro) {
+            track.setAttribute('role', 'progressbar'); track.setAttribute('aria-valuemin', '0');
+            track.setAttribute('aria-valuemax', '300'); track.setAttribute('aria-valuenow', '126');
+            track.setAttribute('aria-label', t('detailMonthly'));
+          } else { track.setAttribute('aria-hidden', 'true'); }
+          card.appendChild(track);
+          card.appendChild(detailText('div', 's-row-sub', settings.isPro ? t('detailProFeatures') : t('detailMinutes')));
+          if (!settings.isPro) addFooter(detailButton('btn-primary', t('detailUpgrade'), function () {
+            settings.isPro = true; settings.quality = 'High'; saveAll(); renderSettings(); showToast(t('upgraded'));
+            openSub(route, titleText);
+          }));
+        } else if (route === 'voices' || route === 'vocab') {
+          var isV = route === 'voices';
+          var arr = isV ? voices : vocab;
+          card.appendChild(detailText('div', 'detail-label', isV ? t('detailRecognized') : t('detailTerms') + ' (' + arr.length + ')'));
+          arr.forEach(function (entry, idx) {
+            var subtitle = isV ? (entry === 'Alex Pratama' ? t('detailPrimary') : (entry === 'Nadia Kusuma' ? t('detailRecognizedDemo') : '')) : '';
+            var rr = detailRow(entry, subtitle);
+            var rm = detailButton('btn-icon-rm', '×', function () {
+              arr.splice(idx, 1);
+              writeStore(isV ? KEYS.voices : KEYS.vocab, arr);
+              openSub(route, titleText);
+            });
+            rm.setAttribute('aria-label', t('del') + ': ' + entry);
+            rr.appendChild(rm); card.appendChild(rr);
+          });
+          var addBar = document.createElement('form'); addBar.className = 'inline-add';
+          var inp = document.createElement('input'); inp.className = 'field-input';
+          inp.placeholder = isV ? t('detailSpeaker') : t('detailTerm');
+          inp.setAttribute('aria-label', inp.placeholder);
+          var ab = detailButton('btn-add', t('add')); ab.type = 'submit';
+          addBar.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var v = inp.value.trim();
+            if (!v) return;
+            arr.unshift(v);
+            writeStore(isV ? KEYS.voices : KEYS.vocab, arr);
+            openSub(route, titleText);
+          });
+          addBar.appendChild(inp); addBar.appendChild(ab);
+          addFooter(addBar);
+        } else if (route === 'template') {
+          ['Standard', 'Executive Summary', 'Action Items', 'Detailed Notes'].forEach(function (tp) {
+            var rr = document.createElement('button'); rr.type = 'button'; rr.className = 's-row';
+            var tx = document.createElement('span'); tx.className = 's-row-title'; tx.textContent = tp;
+            rr.appendChild(tx);
+            if (settings.minutesTemplate === tp) rr.appendChild(svgIcon(ICON.check, 18, 2.4));
+            rr.addEventListener('click', function () {
+              settings.minutesTemplate = tp; saveAll(); openSub(route, titleText);
+            });
+            card.appendChild(rr);
+          });
+        } else if (route === 'calendars') {
+          ['google', 'outlook', 'apple'].forEach(function (k) {
+            var rr = document.createElement('div'); rr.className = 's-row static';
+            var tx = document.createElement('span'); tx.className = 's-row-title';
+            tx.textContent = k.charAt(0).toUpperCase() + k.slice(1) + ' Calendar';
+            var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'toggle';
+            tg.setAttribute('aria-checked', String(Boolean(calendars[k])));
+            tg.innerHTML = '<span class="toggle-knob"></span>';
+            tg.addEventListener('click', function () {
+              calendars[k] = !calendars[k]; writeStore(KEYS.calendars, calendars);
+              tg.setAttribute('aria-checked', String(calendars[k]));
+            });
+            rr.appendChild(tx); rr.appendChild(tg);
+            card.appendChild(rr);
+          });
+        } else if (route === 'del-synced') {
+          var confirm = document.createElement('div'); confirm.className = 'detail-confirm';
+          confirm.appendChild(detailText('div', 's-row-title', t('detailDeleteQuestion')));
+          confirm.appendChild(detailText('div', 's-row-sub', t('detailDeleteDescription')));
+          card.appendChild(confirm);
+          addFooter(detailButton('btn-danger', t('iDelSynced'), function () {
+            deletedItems = recordings.concat(deletedItems);
+            recordings = [];
+            writeStore(KEYS.recordings, recordings);
+            writeStore(KEYS.deleted, deletedItems);
+            renderHome();
+            showToast(t('deletedToast'));
+            popScreen(screenSubpage, screenSettings);
+          }));
+        } else if (route === 'rec-deleted') {
+          if (deletedItems.length === 0) {
+            var em = document.createElement('div'); em.className = 'empty-state'; em.textContent = t('emptyTab');
+            card.appendChild(em);
+          } else {
+            deletedItems.forEach(function (it, idx) {
+              var rr = document.createElement('div'); rr.className = 's-row static';
+              var tx = document.createElement('span'); tx.className = 's-row-title'; tx.textContent = it.title;
+              var btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:6px;';
+              var rs = document.createElement('button'); rs.type = 'button'; rs.className = 'pill-mini'; rs.textContent = t('restore');
+              rs.addEventListener('click', function () {
+                recordings.unshift(it);
+                deletedItems.splice(idx, 1);
+                writeStore(KEYS.recordings, recordings);
+                writeStore(KEYS.deleted, deletedItems);
+                renderHome();
+                openSub(route, titleText);
+              });
+              var dl = document.createElement('button'); dl.type = 'button'; dl.className = 'pill-mini danger'; dl.textContent = t('del');
+              dl.addEventListener('click', function () {
+                deletedItems.splice(idx, 1);
+                writeStore(KEYS.deleted, deletedItems);
+                openSub(route, titleText);
+              });
+              btns.appendChild(rs); btns.appendChild(dl);
+              rr.appendChild(tx); rr.appendChild(btns);
+              card.appendChild(rr);
+            });
+          }
+        } else if (route === 'export') {
+          var selectedFormat = 'JSON';
+          var options = card;
+          options.setAttribute('role', 'group'); options.setAttribute('aria-label', t('detailExportFormat'));
+          var exportSection = document.createElement('section');
+          exportSection.className = 's-section';
+          exportSection.appendChild(detailText('div', 's-section-label', t('detailExportFormat')));
+          exportSection.appendChild(options);
+          card = exportSection;
+          var eb = detailButton('btn-primary', '', function () {
+            exportDetailData(selectedFormat);
+          });
+          function renderFormats() {
+            options.innerHTML = '';
+            ['JSON', 'Markdown', 'PDF'].forEach(function (format) {
+              var row = detailButton('s-row', '', function () { selectedFormat = format; renderFormats(); });
+              row.setAttribute('aria-pressed', String(selectedFormat === format));
+              row.appendChild(detailText('span', 's-row-title', format));
+              if (selectedFormat === format) {
+                var check = svgIcon(ICON.check, 18, 2.4); check.classList.add('detail-check');
+                row.appendChild(check);
+              }
+              options.appendChild(row);
+            });
+            eb.textContent = t('detailExportData') + ' (' + selectedFormat + ')';
+          }
+          renderFormats();
+          addFooter(eb);
+        } else if (route === 'privacy') {
+          var privacyCard = card;
+          var privacySection = document.createElement('section');
+          privacySection.className = 's-section';
+          privacySection.appendChild(detailText('div', 's-section-label', t('detailSecurity')));
+          privacyCard.appendChild(detailRow(t('detailEncryption'), t('detailEncryptionSub')));
+          var pr = detailRow(t('detailOptOut'), t('detailOptOutSub'));
+          pr.classList.add('privacy-toggle-row');
+          var toggle = detailButton('toggle', '');
+          toggle.setAttribute('role', 'switch');
+          toggle.setAttribute('aria-label', t('detailOptOut'));
+          toggle.setAttribute('aria-checked', String(Boolean(settings.optOutAITraining)));
+          toggle.innerHTML = '<span class="toggle-knob"></span>';
+          toggle.addEventListener('click', function () {
+            settings.optOutAITraining = !settings.optOutAITraining;
+            toggle.setAttribute('aria-checked', String(settings.optOutAITraining));
+            saveAll();
+          });
+          pr.addEventListener('click', function (event) {
+            if (!toggle.contains(event.target)) toggle.click();
+          });
+          pr.appendChild(toggle);
+          privacyCard.appendChild(pr);
+          privacySection.appendChild(privacyCard);
+          card = privacySection;
+        }
+
+        subpageBody.appendChild(card);
+        if (!alreadyOpen) {
+          subpageBody.scrollTop = 0;
+          pushScreen(screenSettings, screenSubpage);
+        }
+      }
+
+      // Top-level Navigation
+      btnOpenSettings.addEventListener('click', function () {
+        stopPlay();
+        renderSettings();
+        settingsBody.scrollTop = 0;
+        pushScreen(screenHome, screenSettings);
+      });
+      btnSettingsBack.addEventListener('click', function () {
+        renderHome();
+        popScreen(screenSettings, screenHome);
+      });
+      btnSubBack.addEventListener('click', function () {
+        popScreen(screenSubpage, screenSettings);
+      });
+
+      function boot() {
+        applyTheme();
+        renderHome();
+        renderSettings();
+        settleScreen(screenHome);
+      }
+
+      if (document.readyState !== 'loading') {
+        boot();
+      } else {
+        document.addEventListener('DOMContentLoaded', boot);
+      }
+    })();
+  </script>
+</body>
+</html>

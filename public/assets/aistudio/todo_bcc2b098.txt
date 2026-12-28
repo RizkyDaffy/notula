@@ -1,0 +1,550 @@
+# ROLE
+
+Act as a Principal Mobile Software Engineer, Design Systems Engineer,
+and Human Interface Specialist working at Apple's engineering and
+product design quality standards.
+
+Your responsibility is to migrate the existing Notula application
+from HTML/CSS/JavaScript into a production-grade React Native application.
+
+This is NOT a redesign, visual exploration, MVP, or prototype.
+
+Treat this project as a real commercial application preparing for
+public release.
+
+# SOURCE OF TRUTH
+
+- Original UI: `notula_mobile_app_refined(2).html`
+- Design system reference: https://puppertino.com/
+- Human Interface Guidelines:
+  https://developer.apple.com/design/human-interface-guidelines/
+- React Native documentation: https://reactnative.dev/docs/
+
+Read and understand the entire source HTML, including all CSS,
+JavaScript, components, navigation, state transitions, localization,
+and conditional rendering before implementation.
+
+# 1. PRIMARY OBJECTIVE
+
+Rebuild the existing application 1:1 using React Native and TypeScript.
+
+Preserve the original Notula visual identity, layout, information
+architecture, and user experience.
+
+Achieve the engineering quality, interaction consistency, accessibility,
+responsiveness, and reliability expected from a premium native
+mobile application.
+
+The final product must feel intentionally engineered by experienced
+mobile software engineers, not generated from an HTML template.
+
+# 2. NON-NEGOTIABLE DESIGN PRESERVATION
+
+The supplied HTML is the absolute visual source of truth.
+
+Preserve all existing:
+
+- Screen layouts and component hierarchy
+- Component shapes and proportions
+- Colors and the original Notula accent
+- Typography, font weights, and text hierarchy
+- Padding, margins, spacing, and alignment
+- Border radii, borders, shadows, and icons
+- Navigation structure
+- Recording cards and playback indicators
+- Bottom sheets and context menus
+- Settings groups and detail pages
+- Light mode and dark mode
+- Floating record button and recording controls
+- Waveform and timer presentation
+- Existing content and localization
+
+Do not introduce new visual elements, branding, gradients, decorative
+cards, glass effects, floating navigation bars, or unnecessary animations.
+
+Do not replace existing components with generic React Native components
+that produce a visually different result.
+
+Do not redesign anything merely because another design looks newer.
+
+The user must recognize the application as the original Notula.
+
+# 3. PUPPERTINO NATIVE DESIGN SYSTEM
+
+Use Puppertino as the foundational reference for component quality,
+design semantics, states, and native interaction behavior.
+
+Because Puppertino is a web CSS framework, translate its relevant
+design system into native React Native primitives.
+
+Create a reusable internal Puppertino-inspired native component system.
+
+Adapt the following:
+
+- Typography and semantic colors
+- Spacing and sizing tokens
+- Corner radii and surface treatments
+- Buttons and circular buttons
+- Search fields and text inputs
+- Grouped lists and settings rows
+- Segmented controls and filter pills
+- Switches and selection indicators
+- Context menus and action sheets
+- Bottom sheets and dialogs
+- Navigation headers
+- Progress indicators
+- Destructive actions
+- Pressed, focused, disabled, loading, and selected states
+
+Override Puppertino's default visual tokens with the original Notula
+tokens whenever they differ.
+
+Puppertino must improve implementation quality without changing the
+existing application's appearance.
+
+Use TypeScript and native StyleSheet-based theme primitives.
+
+Do not use:
+- WebView
+- Embedded HTML
+- DOM manipulation
+- Browser CSS emulation
+- Screenshots as interactive UI
+- Generic UI kits that override Notula's visual identity
+
+Use the original application's visual assets where appropriate.
+
+# 4. DESIGN DECISION PRIORITY
+
+When requirements conflict, follow this priority:
+
+1. User safety, accessibility, and functional correctness.
+2. Original Notula visual identity.
+3. Apple Human Interface Guidelines.
+4. Puppertino component conventions.
+5. Developer implementation preferences.
+
+If an existing UI element violates accessibility or creates a usability
+problem, apply the smallest possible correction.
+
+Prefer invisible improvements such as expanded touch targets, better
+gesture handling, accessibility semantics, and layout resilience.
+
+Do not change visual geometry unless strictly necessary.
+
+Document every intentional deviation from the original HTML.
+
+# 5. COMPLETE MIGRATION SCOPE
+
+Migrate every existing screen, component, conditional state, and
+interaction. Do not skip less visible screens.
+
+## All Recordings
+
+- Home header and settings button
+- Recording search
+- All, Recorder, Calls, and Apps filters
+- Recording cards
+- Play and pause controls
+- Playback progress and remaining duration
+- Category-specific rendering
+- Empty and search-result states
+- Floating recording button
+- Meeting invitation input and Invite button
+- Long-press context menu
+- Rename recording
+- Soft deletion and Undo
+
+## New Records
+
+- Navigation header
+- Recording timer
+- Recording quality indicator
+- Microphone status
+- Live audio waveform
+- Recording and stop controls
+- Recording persistence
+- Optional manual naming
+
+## Settings
+
+Preserve all existing sections:
+
+- Account
+- General
+- Recording
+- Transcription
+- Meeting Agent
+- Online Meetings
+- Data and Privacy
+
+## Settings Detail Pages
+
+- Profile
+- Plan and usage
+- Voice profiles
+- Custom vocabulary
+- Minutes templates
+- Connected calendars
+- Delete synced recordings
+- Recently deleted
+- Export my data: JSON, Markdown, PDF
+- Privacy
+
+## Overlays and Shared Components
+
+- Model selection and management sheet
+- AI and voice model download states
+- Storage usage indicator
+- Upgrade sheet
+- Rename sheet
+- Agent display name sheet
+- Selection sheets
+- Spotlight context menu
+- Toast notifications and Undo actions
+
+Preserve all languages implemented in the source HTML.
+
+# 6. UI AND UX PRODUCTION HARDENING
+
+Do not blindly migrate existing prototype behavior.
+
+Audit every component for incomplete functionality, race conditions,
+visual inconsistencies, interaction conflicts, and missing states.
+
+Implement the following corrections.
+
+## Playback and Long-Press State
+
+Playback and context menu presentation must operate independently
+while consuming the same recording state.
+
+- A playing recording can be long-pressed without visual corruption.
+- A different recording can be held while another recording is playing.
+- Playback progress must remain synchronized.
+- Playback completion must not close or misalign the context menu.
+- Do not remount recording cards on every playback update.
+- Prevent duplicate cards, ghost components, and stale overlays.
+- Keep the spotlight anchored to the correct recording.
+- Recalculate menu positioning when card dimensions change.
+- Cancel pending long-press gestures during scrolling or navigation.
+- Ensure play-button taps cannot accidentally trigger the context menu.
+
+Use stable recording IDs, a single source of truth, and deterministic
+gesture ownership.
+
+Do not implement the spotlight by duplicating independent component state.
+
+## Overlay Management
+
+Guarantee consistent ordering:
+
+Screen > Context Menu > Bottom Sheet > Toast
+
+- Only the intended overlay receives interaction.
+- No tap-through.
+- No duplicated backdrops.
+- No orphaned overlays.
+- No off-screen context menus.
+- Correct focus restoration after dismissal.
+- Correct behavior when tapping outside.
+- Correct Android hardware Back behavior.
+
+## Recording Reliability
+
+Replace simulated recording with actual native audio recording.
+
+- Request microphone permission before entering an active recording state.
+- Display meaningful permission-denied states.
+- Use actual microphone levels for waveform rendering.
+- Save real audio files and accurate metadata.
+- Handle interruptions, audio routes, and application lifecycle changes.
+- Prevent accidental recording loss.
+- Confirm before discarding an active recording.
+- Prevent duplicate start/stop operations.
+- Handle storage and recording failures gracefully.
+
+Never show a fake waveform or successful recording when no audio exists.
+
+## Playback Reliability
+
+- Real audio playback.
+- Accurate progress and duration.
+- Pause and resume from the correct position.
+- Only one active playback session.
+- Audio session lifecycle management.
+- Proper handling of missing or unavailable files.
+
+Do not use timers to simulate successful playback.
+
+## Meeting Invitation
+
+- Validate meeting URLs and supported providers.
+- Prevent duplicate submissions.
+- Handle pending, invited, failed, and retry states.
+- Do not fabricate successful agent invitations.
+- Preserve the original invitation interface.
+
+## Data Management
+
+- Persist recordings, preferences, and settings reliably.
+- Prevent deleted sample recordings from reappearing after restarting.
+- Implement atomic recording deletion and restoration.
+- Prevent stale Undo actions from creating duplicate records.
+- Delete synced recordings only when synchronization is verified.
+- Confirm irreversible deletion.
+- Generate actual JSON, Markdown, and PDF export files.
+- Use native file-sharing mechanisms.
+
+## Models and Integrations
+
+Replace random simulated model download progress with real service states.
+
+Support:
+- Downloading
+- Progress
+- Cancellation
+- Failure and retry
+- Installed
+- Uninstall confirmation
+- Storage availability
+- Valid model fallback
+
+Never simulate calendar connections, subscriptions, local encryption,
+AI model installation, or remote service success in production.
+
+If a backend or provider is unavailable, expose an honest unavailable
+state and define a typed integration contract.
+
+Do not hide unfinished functionality behind fake success messages.
+
+# 7. STRICT APPLE HUMAN INTERFACE STANDARDS
+
+Apply Apple HIG principles to every interaction without turning Notula
+into a copy of an existing Apple application.
+
+## Accessibility
+
+- Minimum 44 × 44 pt touch targets on iOS.
+- Appropriate native touch targets on Android.
+- Expand hit areas without unnecessarily changing visual dimensions.
+- VoiceOver and TalkBack support.
+- Dynamic Type and system font scaling.
+- Semantic accessibility roles, labels, hints, and states.
+- Accessible context menu actions and gesture alternatives.
+- Logical focus order.
+- Sufficient foreground and background contrast.
+- Reduce Motion support.
+- Do not rely exclusively on color to convey meaning.
+
+## Native Behavior
+
+- Respect safe areas and system bars.
+- Handle keyboard appearance and dismissal correctly.
+- Use natural navigation transitions.
+- Preserve native back gestures.
+- Apply appropriate haptic feedback.
+- Ensure clear pressed, focused, and disabled feedback.
+- Respect system appearance and accessibility preferences.
+- Use native permission and sharing flows.
+
+## Visual Precision
+
+- No inconsistent spacing.
+- No clipped content or overlapping elements.
+- No unexpected layout shifting.
+- No mismatched icon stroke weights.
+- No inconsistent border radii.
+- No broken text wrapping.
+- No excessive animation.
+- No unnecessary visual noise.
+
+Use Apple's system typography where available and appropriate platform
+font fallbacks elsewhere.
+
+# 8. ENGINEERING ARCHITECTURE
+
+Use a maintainable, production-grade architecture.
+
+Preferred foundation:
+
+- React Native CLI / Bare React Native
+- TypeScript with strict mode
+- React Navigation Native Stack
+- React Native Reanimated
+- React Native Gesture Handler
+- React Native Safe Area Context
+- Native audio recording and playback libraries
+- Native filesystem and secure storage
+- Native SVG or equivalent vector rendering
+
+Verify all dependency versions and platform compatibility before
+installation.
+
+Avoid introducing unnecessary frameworks or dependencies.
+
+Respect any existing repository architecture.
+
+Separate presentation, application state, domain logic, native services,
+and data persistence.
+
+Suggested structure:
+
+src/
+  app/
+  navigation/
+  screens/
+    recordings/
+    recorder/
+    settings/
+  components/
+    ui/
+    recordings/
+    settings/
+    overlays/
+  design-system/
+    tokens/
+    themes/
+    typography/
+    motion/
+    accessibility/
+  features/
+    recording/
+    playback/
+    meetings/
+    models/
+    settings/
+  services/
+  storage/
+  hooks/
+  localization/
+  types/
+
+Requirements:
+
+- Reusable, typed components.
+- Single source of truth for application state.
+- Explicit recording and playback state machines.
+- Clear native service boundaries.
+- No duplicated business logic.
+- No unnecessary global state.
+- No monolithic components.
+- No hardcoded production credentials.
+- No silent error swallowing.
+- No dead code or abandoned implementation.
+
+# 9. PERFORMANCE REQUIREMENTS
+
+Target smooth native interaction on both iOS and Android.
+
+- Target 60 FPS on supported devices.
+- Utilize UI-thread animations where appropriate.
+- Prevent unnecessary component re-renders.
+- Use virtualized lists for large recording collections.
+- Keep waveform and playback updates isolated.
+- Clean up timers, listeners, subscriptions, and audio resources.
+- Handle foreground and background transitions.
+- Avoid blocking the main thread.
+- Avoid memory leaks and repeated service initialization.
+
+Do not sacrifice reliability for visual animation.
+
+# 10. ANTI-SLOP DESIGN POLICY
+
+Forbidden:
+
+- Generic AI-generated dashboard styling.
+- Unnecessary gradients and glassmorphism.
+- Excessive shadows and oversized rounded cards.
+- Random typography and spacing.
+- Redundant headings and explanatory text.
+- Decorative components without functional purpose.
+- Artificially simulated interactions.
+- Placeholder buttons or dead-end navigation.
+- Cosmetic fixes that conceal architectural problems.
+- Unapproved UI redesigns.
+
+Notula's design principle is "Keep it simple."
+
+Every component should have a clear reason to exist.
+
+# 11. VISUAL AND FUNCTIONAL QA
+
+Before considering the migration complete:
+
+1. Render the original HTML and capture reference screenshots.
+2. Capture matching React Native screenshots at equivalent viewport
+   dimensions, excluding browser-only device frames.
+3. Compare both implementations side by side.
+4. Validate position, dimensions, color, typography, shape, and spacing.
+5. Fix every unexplained visual discrepancy.
+6. Repeat the comparison after all corrections.
+
+Test all screens under:
+
+- Light and dark appearance
+- Small and large phones
+- Increased accessibility font sizes
+- Long localized strings
+- Keyboard open and closed
+- Empty and populated datasets
+- Permission granted and denied
+- Loading, success, and failure states
+- Rapid interactions
+- Application restart
+- Offline conditions
+- Background and foreground transitions
+
+Mandatory regression scenarios:
+
+- Playing + long-press simultaneously
+- Playing one recording while holding another
+- Playback ending while the context menu is open
+- Deleting an actively playing recording
+- Undo after deletion
+- Renaming while playback is active
+- Closing a sheet during navigation
+- Denying microphone permission
+- Interrupting and recovering a recording
+- Model download cancellation and failure
+- Switching themes while an overlay is visible
+- Restarting with an empty recording list
+- Exporting data in every supported format
+
+Run TypeScript checks, linting, unit tests, component tests,
+and native integration or end-to-end tests.
+
+Do not claim a test passed if it was not executed.
+
+# 12. DEFINITION OF DONE
+
+The implementation is complete only when:
+
+- Every original screen has been migrated.
+- Visual parity has been verified.
+- Existing interactions work consistently.
+- All discovered critical UI/UX defects are resolved.
+- Accessibility requirements are satisfied.
+- No production behavior relies on fake success states.
+- The application builds successfully on supported platforms.
+- All required tests have been executed and documented.
+- Remaining external integration blockers are explicitly reported.
+
+Deliver:
+
+1. Complete React Native implementation.
+2. Reusable native design system.
+3. Migration parity report.
+4. UI/UX bug-fix report.
+5. Apple HIG compliance checklist.
+6. Test and build verification results.
+7. Documented integration requirements and any intentional visual deviations.
+
+Do not stop after creating the initial scaffold.
+
+Do not merely explain how the migration should be performed.
+
+Implement, inspect, test, refine, and verify the actual application.
+
+The final application must look like Notula, behave like a premium
+native mobile product, and be engineered for long-term production use.

@@ -1,0 +1,6 @@
+{
+  "name": "Notula",
+  "description": "Local-first voice recorder and meeting notes app with live waveform capture, real audio playback, and clean settings.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
